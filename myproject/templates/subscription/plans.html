@@ -385,21 +385,6 @@ html[dir="rtl"] .lm-close{left:22px;}
   background:#f9f9fb;border-top:1px solid #eef0f5;
   padding:40px 28px;text-align:center;font-size:13px;
 }
-/* lang picker */
-#lpm{
-  position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.82);
-  backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;
-}
-.lpb{
-  background:rgba(20,20,28,.96);border-radius:44px;padding:44px 36px;
-  max-width:380px;width:90%;text-align:center;border:1px solid rgba(255,255,255,.1);
-}
-.lpbs{display:flex;gap:14px;justify-content:center;margin-top:28px;}
-.lpbtn{
-  flex:1;padding:12px;border-radius:24px;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.15);transition:.2s;
-}
-.lpbtn:hover{background:rgba(255,255,255,.15);transform:translateY(-2px);}
 </style>
 </head>
 <body>
@@ -521,7 +506,6 @@ html[dir="rtl"] .lm-close{left:22px;}
 </div>
 <footer class="footer"><div><strong>XeusAI</strong></div><div>© 2026 XeusAI. <span data-ar="جميع الحقوق محفوظة." data-en="All rights reserved.">جميع الحقوق محفوظة.</span></div></footer>
 
-<div id="lpm"><div class="lpb"><div class="lp-logo">XeusAI</div><div class="lp-title">اختر لغتك المفضلة<br><span style="font-size:12px">Choose your preferred language</span></div><div class="lpbs"><button class="lpbtn" onclick="pickLP('ar')"><span class="lpbtn-flag">🇸🇦</span><span class="lpbtn-lbl">العربية</span><span class="lpbtn-sub">Arabic</span></button><button class="lpbtn" onclick="pickLP('en')"><span class="lpbtn-flag">EN</span><span class="lpbtn-lbl">English</span><span class="lpbtn-sub">الإنجليزية</span></button></div></div></div>
 
 <script>
 var billing = 'monthly';
@@ -584,20 +568,10 @@ async function submitModalLogin() {
     window.location.reload();
   } catch(e) { spin.style.display = 'none'; errDiv.textContent = currentLang === 'ar' ? 'خطأ في الاتصال' : 'Connection error'; errDiv.style.display = 'block'; }
 }
-function pickLP(lang) {
-  let m = document.getElementById('lpm');
-  if(m) { m.style.opacity='0'; setTimeout(()=>{ m.style.display='none'; m.style.opacity=''; }, 250); }
-  localStorage.setItem('xeus_lang_chosen','1');
-  localStorage.setItem('xeus_lang',lang);
-  localStorage.setItem('fashionai-lang',lang);
-  currentLang = lang;
-  applyLang(lang);
-}
 document.addEventListener('scroll', ()=>{ document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 12); }, {passive:true});
 document.addEventListener('DOMContentLoaded', function() {
   applyLang(currentLang);
-  if(!localStorage.getItem('xeus_lang_chosen')) setTimeout(()=>{ let m=document.getElementById('lpm'); if(m) m.style.display='flex'; }, 400);
-  {% if logged_in_user %} document.getElementById('pricing').scrollIntoView({ behavior:'smooth' }); {% endif %}
+{% if logged_in_user %} document.getElementById('pricing').scrollIntoView({ behavior:'smooth' }); {% endif %}
 });
 document.getElementById('langToggleBtn').addEventListener('click', switchLang);
 </script>

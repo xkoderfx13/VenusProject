@@ -7,7 +7,8 @@
       "Bash(python -m py_compile myapp/views.py)",
       "Bash(python manage.py check)",
       "Bash(git commit -m ' *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(git remote *)"
     ]
   }
 }
