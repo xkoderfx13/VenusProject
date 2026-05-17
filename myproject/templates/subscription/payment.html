@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){var l=localStorage.getItem('xeus_lang')||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';})()</script>
+<title>XeusAI — Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% if moyasar_pub %}
+<script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
+<link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.14.0/moyasar.css">
+{% endif %}
+<style>
+:root{--gold:#C9A96E;--gold-light:#E8D5A3;--gold-dim:rgba(201,169,110,.3);--dark:#07070e}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;background:var(--dark);color:#fff;-webkit-font-smoothing:antialiased}
+html[lang="ar"] body{font-family:'Noto Kufi Arabic',sans-serif}
+html[lang="en"] body{font-family:'Inter',sans-serif}
+
+#amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(201,169,110,.1) 0%,transparent 70%);filter:blur(60px)}
+.orb-1{width:500px;height:500px;top:-100px;right:-80px;animation:orbA 35s ease-in-out infinite}
+.orb-2{width:400px;height:400px;bottom:-80px;left:-60px;animation:orbB 28s ease-in-out infinite;animation-delay:-10s}
+@keyframes orbA{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-40px)}}
+@keyframes orbB{0%,100%{transform:translate(0,0)}50%{transform:translate(-35px,30px)}}
+
+.page{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.container{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:860px;width:100%;align-items:start}
+
+.summary{background:rgba(12,12,22,.92);backdrop-filter:blur(20px);border:1px solid rgba(201,169,110,.2);border-radius:28px;padding:36px}
+.summary h2{font-size:22px;font-weight:700;margin-bottom:24px;color:var(--gold-light)}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.summary-row:last-child{border:none;padding-top:16px}
+.summary-row .label{font-size:13px;color:rgba(255,255,255,.55)}
+.summary-row .value{font-size:14px;font-weight:600;color:#fff}
+.total-row .label{font-size:15px;font-weight:700;color:#fff}
+.total-row .value{font-size:22px;font-weight:700;color:var(--gold)}
+.secure-note{margin-top:20px;display:flex;align-items:center;gap:10px;background:rgba(68,221,136,.06);border:1px solid rgba(68,221,136,.15);border-radius:12px;padding:12px 16px;font-size:12px;color:rgba(255,255,255,.5)}
+
+.pay-card{background:rgba(12,12,22,.92);backdrop-filter:blur(20px);border:1px solid rgba(201,169,110,.15);border-radius:28px;padding:36px}
+.pay-card h2{font-size:22px;font-weight:700;margin-bottom:6px}
+.pay-card .sub{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:28px}
+
+#moyasar-payment-form{direction:ltr}
+.mysr-form{background:transparent!important}
+.mysr-form label{color:rgba(255,255,255,.6)!important;font-family:inherit!important}
+.mysr-form input{background:rgba(0,0,0,.5)!important;border:1.5px solid rgba(201,169,110,.2)!important;color:#fff!important;border-radius:10px!important}
+.mysr-form input:focus{border-color:var(--gold)!important}
+.mysr-form .mysr-btn{background:linear-gradient(135deg,var(--gold),#b8943a)!important;border:none!important;border-radius:12px!important;font-size:15px!important;font-weight:700!important}
+
+.dummy-notice{background:rgba(201,169,110,.06);border:1px solid var(--gold-dim);border-radius:16px;padding:28px;text-align:center}
+.dummy-notice p{font-size:14px;color:rgba(255,255,255,.7);line-height:1.8;margin-bottom:16px}
+.dummy-btn{display:inline-block;padding:14px 40px;border-radius:50px;background:linear-gradient(135deg,var(--gold),#b8943a);color:#0a0a0a;font-weight:700;text-decoration:none;font-size:15px;transition:.3s;cursor:pointer;border:none}
+.dummy-btn:hover{transform:scale(1.03);box-shadow:0 6px 20px rgba(201,169,110,.35)}
+
+.error-msg{background:rgba(255,68,85,.08);border:1px solid rgba(255,68,85,.25);border-radius:12px;padding:14px;color:#ff8a94;font-size:13px;margin-bottom:16px;display:none}
+
+@media(max-width:700px){.container{grid-template-columns:1fr}.summary{order:-1}}
+</style>
+</head>
+<body>
+<div id="amb"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+<div class="page">
+<div class="container">
+
+  <!-- Order Summary -->
+  <div class="summary">
+    <h2 data-ar="ملخص الطلب" data-en="Order Summary">ملخص الطلب</h2>
+    <div class="summary-row">
+      <span class="label" data-ar="المشترك" data-en="Subscriber">المشترك</span>
+      <span class="value">{{ username }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label" data-ar="الباقة" data-en="Plan">الباقة</span>
+      <span class="value">{{ plan_name }}</span>
+    </div>
+    <div class="summary-row">
+      <span class="label" data-ar="دورة الفوترة" data-en="Billing Cycle">دورة الفوترة</span>
+      <span class="value">{% if billing_cycle == 'monthly' %}<span data-ar="شهري" data-en="Monthly">شهري</span>{% else %}<span data-ar="سنوي" data-en="Yearly">سنوي</span>{% endif %}</span>
+    </div>
+    <div class="summary-row total-row">
+      <span class="label" data-ar="الإجمالي" data-en="Total">الإجمالي</span>
+      <span class="value">{{ amount|floatformat:2 }} <small style="font-size:14px;color:var(--gold-light)">ر.س</small></span>
+    </div>
+    <div class="secure-note">
+      🔒 &nbsp;<span data-ar="جميع المعاملات مشفرة وآمنة بمعيار PCI DSS" data-en="All transactions are encrypted and PCI DSS compliant">جميع المعاملات مشفرة وآمنة بمعيار PCI DSS</span>
+    </div>
+  </div>
+
+  <!-- Payment -->
+  <div class="pay-card">
+    <h2 data-ar="بيانات الدفع" data-en="Payment Details">بيانات الدفع</h2>
+    <div class="sub" data-ar="يتم معالجة الدفع بشكل آمن" data-en="Payment is processed securely">يتم معالجة الدفع بشكل آمن</div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    {% if moyasar_pub %}
+    <div id="moyasar-payment-form"></div>
+    {% endif %}
+
+    {% if allow_dummy %}
+    <div class="dummy-notice" {% if moyasar_pub %}style="margin-top:20px"{% endif %}>
+      <div style="font-size:42px;margin-bottom:12px">🧪</div>
+      <p data-ar="وضع التجربة — اضغط الزر أدناه لتفعيل الاشتراك مباشرة." data-en="Demo mode — press the button below to activate your subscription instantly.">وضع التجربة — اضغط الزر أدناه لتفعيل الاشتراك مباشرة.</p>
+      <a href="/payment/dummy/" class="dummy-btn">
+        <span data-ar="✅ تفعيل الاشتراك" data-en="✅ Activate Subscription">✅ تفعيل الاشتراك</span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+</div>
+
+{% if moyasar_pub %}
+<script>
+Moyasar.init({
+  element:'#moyasar-payment-form',
+  amount:{{ amount }}*100,
+  currency:'SAR',
+  description:'XeusAI - {{ plan_name }}',
+  publishable_api_key:'{{ moyasar_pub }}',
+  callback_url:'{{ callback_url }}',
+  methods:['creditcard','stcpay'],
+  on_completed:function(payment){
+    fetch('/payment/process/',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+      body:JSON.stringify({token:payment.source.token})
+    })
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(data.success){window.location.href=data.redirect||'/payment/success/';}
+      else{var el=document.getElementById('errorMsg');el.textContent=data.error||'فشلت عملية الدفع';el.style.display='block';}
+    })
+    .catch(function(){var el=document.getElementById('errorMsg');el.textContent='خطأ في الاتصال';el.style.display='block';});
+    return false;
+  }
+});
+function getCsrf(){
+  var c=document.cookie.split(';');
+  for(var i=0;i<c.length;i++){var t=c[i].trim();if(t.startsWith('csrftoken='))return t.substring('csrftoken='.length);}
+  return '';
+}
+</script>
+{% endif %}
+
+<style>
+#lpm{position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.85);backdrop-filter:blur(16px);display:none;align-items:center;justify-content:center;padding:20px;transition:opacity .3s}
+.lpb{background:rgba(10,10,20,.98);border:1px solid rgba(201,169,110,.28);border-radius:32px;padding:44px 36px;max-width:400px;width:100%;text-align:center;animation:lpIn .4s cubic-bezier(.2,.9,.4,1.1)}
+@keyframes lpIn{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
+.lpl{font-size:26px;font-weight:700;background:linear-gradient(135deg,#fff,#C9A96E);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:24px}
+.lpt{font-size:15px;color:rgba(255,255,255,.5);margin-bottom:28px;line-height:1.6}
+.lpbs{display:flex;gap:12px;justify-content:center}
+.lpbtn{flex:1;padding:14px 8px;border-radius:16px;border:1.5px solid rgba(201,169,110,.25);background:rgba(201,169,110,.06);cursor:pointer;transition:.25s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lpbtn:hover{border-color:rgba(201,169,110,.6);background:rgba(201,169,110,.14);transform:translateY(-2px)}
+.lpbtn-flag{font-size:30px}.lpbtn-lbl{font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}.lpbtn-sub{font-size:11px;color:rgba(255,255,255,.35)}
+</style>
+<div id="lpm"><div class="lpb">
+  <div class="lpl">XeusAI</div>
+  <div class="lpt">اختر لغتك المفضلة<br><span style="font-size:12px">Choose your preferred language</span></div>
+  <div class="lpbs">
+    <button class="lpbtn" onclick="pickLP('ar')"><span class="lpbtn-flag">🇸🇦</span><span class="lpbtn-lbl" style="font-family:'Noto Kufi Arabic',sans-serif">العربية</span><span class="lpbtn-sub">Arabic</span></button>
+    <button class="lpbtn" onclick="pickLP('en')"><span class="lpbtn-flag">🇬🇧</span><span class="lpbtn-lbl" style="font-family:'Inter',sans-serif">English</span><span class="lpbtn-sub">الإنجليزية</span></button>
+  </div>
+</div></div>
+<script>
+function pickLP(lang){
+  var m=document.getElementById('lpm');
+  if(m){m.style.opacity='0';setTimeout(function(){m.style.display='none';m.style.opacity='';},300);}
+  localStorage.setItem('xeus_lang_chosen','1');
+  localStorage.setItem('xeus_lang',lang);
+  localStorage.setItem('fashionai-lang',lang);
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-ar],[data-en]').forEach(function(el){var v=el.getAttribute('data-'+lang);if(v!==null)el.textContent=v;});
+}
+(function(){
+  var lang=localStorage.getItem('xeus_lang')||localStorage.getItem('fashionai-lang')||'ar';
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-ar],[data-en]').forEach(function(el){var v=el.getAttribute('data-'+lang);if(v!==null)el.textContent=v;});
+  if(!localStorage.getItem('xeus_lang_chosen')){setTimeout(function(){var m=document.getElementById('lpm');if(m)m.style.display='flex';},400);}
+})();
+</script>
+</body>
+</html>

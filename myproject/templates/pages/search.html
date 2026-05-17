@@ -1,0 +1,2107 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}home-page{% endblock %}
+{% block title %}XeusAI — Search{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Wrapper ── */
+    .search-page-wrapper {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+    .search-glass {
+        pointer-events: auto;
+        background: rgba(7, 7, 7, 0.85);
+        backdrop-filter: blur(20px);
+        border-radius: 48px;
+        padding: 52px 50px 44px;
+        max-width: 590px;
+        width: 92%;
+        text-align: center;
+        border: 1.5px solid rgba(201, 169, 110, 0.35);
+        transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,169,110,0.1) inset;
+        animation: fadeSlideUp 0.7s ease-out;
+        position: relative;
+    }
+    @keyframes fadeSlideUp {
+        0%   { opacity: 0; transform: translateY(30px) scale(0.97); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .search-glass:hover {
+        border-color: var(--gold);
+        box-shadow: 0 0 45px rgba(201,169,110,0.22), 0 20px 40px rgba(0,0,0,0.6);
+        transform: translateY(-3px);
+    }
+
+    /* ── Logo ── */
+    .brand-logo-area { display:flex; justify-content:center; align-items:center; min-height:80px; margin-bottom:22px; }
+    .brand-logo { max-height:90px; max-width:310px; object-fit:contain; filter:drop-shadow(0 4px 14px rgba(201,169,110,0.35)); transition:filter .3s; user-select:none; -webkit-user-drag:none; }
+    .brand-logo:hover { filter:drop-shadow(0 6px 22px rgba(201,169,110,0.55)); }
+    .fallback-logo { font-size:46px; font-weight:700; font-family:'Cormorant Garamond',serif; letter-spacing:3px; background:linear-gradient(135deg,#fff,var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .fallback-logo span { color:var(--gold); -webkit-text-fill-color:var(--gold); }
+
+    /* ── Texts ── */
+    .gold-text { background:linear-gradient(135deg,#F5E7C8,var(--gold),#C9A96E); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:600; font-size:32px; letter-spacing:-0.5px; font-family:'Cormorant Garamond',serif; margin-bottom:10px; }
+    .sub { color:rgba(255,255,255,0.65); font-size:14px; letter-spacing:1px; margin-bottom:10px; font-weight:300; }
+
+    /* ── Barcode Input ── */
+    .barcode-input-group { margin:26px 0 0; }
+    .barcode-input {
+        width:100%;
+        background:rgba(0,0,0,0.65);
+        border:1.5px solid rgba(201,169,110,0.4);
+        padding:17px 28px;
+        border-radius:60px;
+        font-size:22px;
+        font-family:monospace;
+        color:#fff;
+        text-align:center;
+        letter-spacing:5px;
+        transition:border-color .25s, box-shadow .25s, background .25s;
+        backdrop-filter:blur(4px);
+        box-sizing:border-box;
+        user-select:text;
+        cursor:text;
+    }
+    .barcode-input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 14px rgba(201,169,110,0.5); background:#0a0a0a; }
+    .barcode-input::placeholder { color:rgba(255,255,255,0.35); font-size:13px; letter-spacing:1px; }
+    .barcode-input.error   { border-color:#ff4455 !important; box-shadow:0 0 18px rgba(255,68,85,0.55) !important; animation:inputShake .45s ease; }
+    .barcode-input.success { border-color:#44dd88 !important; box-shadow:0 0 18px rgba(68,221,136,0.55) !important; }
+    .barcode-input.checking { border-color:var(--gold) !important; animation:checkPulse .9s ease infinite; }
+    @keyframes checkPulse { 0%,100%{box-shadow:0 0 6px rgba(201,169,110,0.35);} 50%{box-shadow:0 0 24px rgba(201,169,110,0.9);} }
+    @keyframes inputShake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-10px);} 40%{transform:translateX(10px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+
+    /* ── Status Message ── */
+    .search-msg { display:none; margin-top:16px; font-size:13px; text-align:center; padding:9px 22px; border-radius:50px; letter-spacing:.5px; animation:fadeSlideUp .25s ease; }
+    .search-msg.checking { color:var(--gold); background:rgba(201,169,110,0.10); border:1px solid rgba(201,169,110,0.30); }
+    .search-msg.success  { color:#44dd88; background:rgba(68,221,136,0.10); border:1px solid rgba(68,221,136,0.30); }
+    .search-msg.error    { color:#ff6b7c; background:rgba(255,68,85,0.10); border:1px solid rgba(255,68,85,0.30); }
+    .search-msg.info     { color:rgba(255,255,255,.6); background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); }
+
+    /* ── Management Actions (visible only when management active) ── */
+    .mgmt-actions {
+        margin-top:18px;
+        display:none;
+        flex-direction:column;
+        align-items:center;
+        gap:10px;
+        animation:fadeSlideUp .3s ease;
+    }
+    .mgmt-actions.visible { display:flex; }
+    .mgmt-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .mgmt-add-btn {
+        background:linear-gradient(135deg,var(--gold),#b8943a);
+        color:#0a0a0a;
+        border:none;
+        border-radius:14px;
+        padding:11px 22px;
+        font-size:14px;
+        font-weight:700;
+        cursor:pointer;
+        transition:.2s;
+        font-family:'Noto Kufi Arabic',sans-serif;
+        pointer-events:auto;
+    }
+    .mgmt-add-btn:hover { transform:scale(1.05); box-shadow:0 6px 20px rgba(201,169,110,0.4); }
+    .mgmt-lock-btn {
+        background:rgba(255,68,85,0.08);
+        border:1px solid rgba(255,68,85,0.25);
+        border-radius:14px;
+        color:#ff8a94;
+        padding:10px 16px;
+        font-size:13px;
+        cursor:pointer;
+        transition:.2s;
+        font-family:'Noto Kufi Arabic',sans-serif;
+        pointer-events:auto;
+    }
+    .mgmt-lock-btn:hover { background:rgba(255,68,85,0.18); }
+    .quota-info { font-size:12px; color:rgba(255,255,255,0.38); text-align:center; }
+    .quota-info strong { color:var(--gold); }
+
+    /* ── Glow Lines ── */
+    .bg-glow-lines { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .glow-line { position:absolute; background:linear-gradient(95deg,transparent,var(--gold-dim),transparent); height:2px; width:100%; opacity:.2; animation:drift 15s linear infinite; }
+    @keyframes drift { 0%{transform:translateX(-100%);} 100%{transform:translateX(100%);} }
+
+    /* ── Modal Overlays ── */
+    .mgmt-overlay {
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,0.72);
+        backdrop-filter:blur(10px);
+        z-index:9000;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+        pointer-events:auto;
+    }
+    .mgmt-modal {
+        background:rgba(9,9,18,0.98);
+        border:1px solid rgba(201,169,110,0.22);
+        border-radius:28px;
+        padding:36px;
+        max-width:500px;
+        width:100%;
+        max-height:92vh;
+        overflow-y:auto;
+        animation:fadeSlideUp .3s ease;
+        position:relative;
+        pointer-events:auto;
+    }
+    .mgmt-modal::-webkit-scrollbar { width:4px; }
+    .mgmt-modal::-webkit-scrollbar-thumb { background:var(--gold-dim); border-radius:4px; }
+    .modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .modal-title { font-size:20px; font-weight:600; font-family:'Cormorant Garamond',serif; color:var(--gold); }
+    .modal-close { background:none; border:none; color:rgba(255,255,255,0.35); font-size:20px; cursor:pointer; transition:.2s; padding:4px 8px; border-radius:8px; pointer-events:auto; }
+    .modal-close:hover { color:#fff; background:rgba(255,255,255,0.08); }
+
+    .mfg { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .mfg label { font-size:11px; font-weight:700; color:rgba(255,255,255,0.38); letter-spacing:1.5px; text-transform:uppercase; }
+    .mfi {
+        background:rgba(0,0,0,0.5);
+        border:1.5px solid rgba(201,169,110,0.2);
+        border-radius:12px;
+        padding:12px 16px;
+        color:#fff;
+        font-size:14px;
+        width:100%;
+        font-family:'Noto Kufi Arabic',sans-serif;
+        transition:.2s;
+        user-select:text;
+        cursor:text;
+        box-sizing:border-box;
+    }
+    .mfi:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,169,110,0.1); }
+    .mfi::placeholder { color:rgba(255,255,255,.2); }
+    select.mfi { cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23C9A96E' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left 14px center; }
+    .mfi-row { display:flex; gap:10px; }
+    .mfi-row .mfg { flex:1; }
+
+    .modal-btn { width:100%; padding:14px; border-radius:12px; border:none; background:linear-gradient(135deg,var(--gold),#b8943a); color:#0a0a0a; font-size:15px; font-weight:700; cursor:pointer; transition:.2s; font-family:'Noto Kufi Arabic',sans-serif; margin-top:8px; pointer-events:auto; }
+    .modal-btn:hover { transform:scale(1.02); box-shadow:0 6px 20px rgba(201,169,110,0.35); }
+    .modal-btn:disabled { opacity:.6; transform:none; cursor:not-allowed; }
+
+    .modal-del-btn { width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,68,85,0.3); background:rgba(255,68,85,0.07); color:#ff8a94; font-size:14px; font-weight:600; cursor:pointer; transition:.2s; font-family:'Noto Kufi Arabic',sans-serif; margin-top:8px; pointer-events:auto; }
+    .modal-del-btn:hover { background:rgba(255,68,85,0.18); }
+
+    .modal-err { background:rgba(255,68,85,0.08); border:1px solid rgba(255,68,85,0.25); border-radius:10px; padding:12px 16px; color:#ff8a94; font-size:13px; margin-bottom:14px; display:none; }
+    .modal-ok  { background:rgba(68,221,136,0.08); border:1px solid rgba(68,221,136,0.25); border-radius:10px; padding:12px 16px; color:#44dd88; font-size:13px; margin-bottom:14px; display:none; }
+    .gen-note  { background:rgba(201,169,110,0.07); border:1px solid rgba(201,169,110,0.2); border-radius:10px; padding:12px 16px; font-size:13px; color:rgba(255,255,255,.55); margin-top:12px; text-align:center; display:none; }
+
+    .img-preview {
+        width:100%;
+        min-height:140px;
+        border-radius:12px;
+        background:rgba(0,0,0,0.4);
+        border:1.5px dashed rgba(201,169,110,0.2);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        margin-bottom:14px;
+        overflow:hidden;
+        cursor:pointer;
+        transition:.2s;
+        pointer-events:auto;
+        position:relative;
+    }
+    .img-preview:hover { border-color:var(--gold); background:rgba(0,0,0,0.5); }
+    .img-preview img {
+        width:100%;
+        height:100%;
+        object-fit:cover;
+        display:block;
+        align-self:stretch;
+    }
+    .img-preview .empty-message {
+        color:rgba(255,255,255,.3);
+        font-size:13px;
+        text-align:center;
+        padding:15px;
+    }
+    .img-preview .error-message {
+        color:#ff8a94;
+        font-size:12px;
+        text-align:center;
+        padding:15px;
+        background:rgba(255,68,85,0.1);
+        width:100%;
+    }
+
+    /* ── Split modal layout ── */
+    .modal-split-wrap { display:flex; gap:14px; align-items:flex-start; max-height:92vh; }
+    .modal-split-wrap .mgmt-modal { flex-shrink:0; width:580px; }
+    .modal-result-panel {
+        width:300px; flex-shrink:0;
+        background:rgba(9,9,18,.98); border:1px solid rgba(201,169,110,.22);
+        border-radius:28px; padding:22px; max-height:92vh; overflow-y:auto;
+        animation:fadeSlideUp .3s ease;
+    }
+    .modal-result-panel::-webkit-scrollbar { width:4px; }
+    .modal-result-panel::-webkit-scrollbar-thumb { background:var(--gold-dim); border-radius:4px; }
+    .result-panel-title {
+        font-size:15px; font-weight:600; color:var(--gold); margin-bottom:14px;
+        font-family:'Cormorant Garamond',serif;
+    }
+    .result-video-box {
+        width:100%; aspect-ratio:3/4; border-radius:16px; overflow:hidden;
+        background:#0a0a0a; position:relative; margin-bottom:12px;
+        display:flex; align-items:center; justify-content:center;
+    }
+    .result-video-box video,.result-video-box img { width:100%;height:100%;object-fit:cover;display:block; }
+    .result-gen-spinner {
+        position:absolute; inset:0; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; background:rgba(9,9,18,.95); gap:12px;
+    }
+    .result-spin-icon { font-size:30px; animation:spin .9s linear infinite; display:inline-block; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .result-gen-text { font-size:12px; color:rgba(255,255,255,.6); text-align:center; padding:0 10px; }
+    .result-action-row { display:flex; gap:8px; margin-top:4px; }
+    .result-regen-btn {
+        flex:1; padding:9px; border-radius:10px; border:1px solid rgba(201,169,110,.3);
+        background:rgba(201,169,110,.1); color:var(--gold); font-size:12px; font-weight:600;
+        cursor:pointer; transition:.2s;
+    }
+    .result-regen-btn:hover { background:rgba(201,169,110,.22); }
+    .result-del-btn {
+        padding:9px 11px; border-radius:10px; border:1px solid rgba(255,68,85,.25);
+        background:rgba(255,68,85,.07); color:#ff8a94; font-size:12px;
+        cursor:pointer; transition:.2s;
+    }
+    .result-del-btn:hover { background:rgba(255,68,85,.18); }
+    .result-gender-label {
+        font-size:10px; letter-spacing:1.2px; text-transform:uppercase;
+        margin:10px 0 4px; font-weight:700;
+    }
+    .result-gender-label.male-label   { color:#6ec3ff; }
+    .result-gender-label.female-label { color:#ffb3d0; }
+
+    /* ── Model selection grid ── */
+    .model-select-section { margin:14px 0 10px; }
+    .model-select-label {
+        font-size:11px; font-weight:700; color:rgba(255,255,255,.38);
+        letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px;
+    }
+    .model-gender-sep {
+        font-size:10px; color:rgba(255,255,255,.25); letter-spacing:1.5px;
+        text-transform:uppercase; margin:6px 0 4px; padding-left:2px;
+    }
+    .model-card-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .model-card {
+        border:1.5px solid rgba(201,169,110,.15); border-radius:10px; overflow:hidden;
+        cursor:pointer; transition:.2s; position:relative;
+        width:68px; height:88px; flex-shrink:0;
+        background:rgba(0,0,0,.5); user-select:none;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+    }
+    .model-card:hover { border-color:rgba(201,169,110,.45); transform:scale(1.04); }
+    .model-card.mc-active { border-color:var(--gold); box-shadow:0 0 0 2px rgba(201,169,110,.25); }
+    .model-card img { width:100%;height:100%;object-fit:cover;display:block; }
+    .mc-check {
+        position:absolute; top:3px; right:3px; width:15px; height:15px;
+        background:var(--gold); border-radius:50%; display:none;
+        align-items:center; justify-content:center; font-size:9px; color:#0a0a0a; font-weight:800;
+    }
+    .model-card.mc-active .mc-check { display:flex; }
+    .mc-no-icon { font-size:20px; margin-bottom:2px; }
+    .mc-label { font-size:8px; color:rgba(255,255,255,.4); text-align:center; padding:0 3px; line-height:1.3; }
+
+    /* ── Model toggle checkbox ── */
+    .model-toggle-row { margin:12px 0 0; }
+    .model-chk-label {
+        display:flex; align-items:center; gap:9px; cursor:pointer;
+        user-select:none; font-size:13px; color:rgba(255,255,255,.6);
+        padding:9px 13px; border-radius:10px;
+        border:1px solid rgba(201,169,110,.15);
+        background:rgba(201,169,110,.05); transition:.2s; width:100%;
+        box-sizing:border-box;
+    }
+    .model-chk-label:hover { border-color:rgba(201,169,110,.35); background:rgba(201,169,110,.09); }
+    .model-chk-input { width:15px; height:15px; accent-color:var(--gold); cursor:pointer; flex-shrink:0; }
+    .model-section-wrap { margin-top:8px; }
+    .model-hint-text {
+        font-size:12px; color:rgba(255,255,255,.3); text-align:center;
+        padding:14px 10px; border:1px dashed rgba(201,169,110,.12);
+        border-radius:10px; line-height:1.7;
+    }
+    .model-gender-section { margin-bottom:10px; }
+    .model-gender-title { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px; }
+    .model-gender-title.male   { color:#6ec3ff; }
+    .model-gender-title.female { color:#ffb3d0; }
+
+    /* ── Dual button row ── */
+    .btn-dual-row { display:flex; gap:8px; margin-top:8px; }
+    .btn-dual-row .modal-btn { flex:1; }
+    .btn-save-only {
+        background:rgba(201,169,110,.12) !important;
+        color:var(--gold) !important;
+        border:1px solid rgba(201,169,110,.3) !important;
+    }
+    .btn-save-only:hover { background:rgba(201,169,110,.22) !important; }
+
+    /* ── Scan Container ── */
+    .scan-wrap { margin-top: 18px; pointer-events: auto; }
+    .scan-viewport {
+        position: relative; width: 100%; border-radius: 20px;
+        overflow: hidden; background: #000; aspect-ratio: 4/3; max-height: 280px;
+        border: 1.5px solid rgba(201,169,110,.25);
+    }
+    .scan-viewport video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scan-line {
+        position: absolute; left: 8%; right: 8%; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        box-shadow: 0 0 10px rgba(201,169,110,.9); z-index: 5;
+        animation: scanMove 2.2s ease-in-out infinite;
+    }
+    @keyframes scanMove { 0%,100%{ top:15%; } 50%{ top:82%; } }
+    .scan-corner { position: absolute; width: 28px; height: 28px; border-color: var(--gold); border-style: solid; z-index: 6; }
+    .scan-corner.tl { top:10px; left:10px;  border-width:3px 0 0 3px; border-radius:5px 0 0 0; }
+    .scan-corner.tr { top:10px; right:10px; border-width:3px 3px 0 0; border-radius:0 5px 0 0; }
+    .scan-corner.bl { bottom:10px; left:10px;  border-width:0 0 3px 3px; border-radius:0 0 0 5px; }
+    .scan-corner.br { bottom:10px; right:10px; border-width:0 3px 3px 0; border-radius:0 0 5px 0; }
+    .scan-hint { text-align:center; font-size:13px; color:rgba(255,255,255,.4); margin-top:10px; letter-spacing:.5px; }
+    .scan-err-box {
+        background:rgba(255,68,85,.08); border:1px solid rgba(255,68,85,.25);
+        border-radius:12px; padding:10px 16px; color:#ff8a94; font-size:13px;
+        margin-top:10px; text-align:center; display:none;
+    }
+
+    /* ── Barcode scan button inside modals ── */
+    .barcode-scan-row { display:flex; align-items:center; gap:8px; }
+    .barcode-scan-row .mfi { flex:1; min-width:0; }
+    .scan-field-btn {
+        flex-shrink:0;
+        background:rgba(201,169,110,.1);
+        border:1.5px solid rgba(201,169,110,.28);
+        border-radius:10px;
+        color:var(--gold);
+        font-size:18px;
+        width:44px; height:44px;
+        display:flex; align-items:center; justify-content:center;
+        cursor:pointer; transition:.2s;
+    }
+    .scan-field-btn:hover { background:rgba(201,169,110,.25); transform:scale(1.08); }
+
+    /* ── Mini Scan Overlay ── */
+    .mini-scan-overlay {
+        position:fixed; inset:0;
+        background:rgba(0,0,0,.88); backdrop-filter:blur(14px);
+        z-index:99999;
+        display:flex; align-items:center; justify-content:center;
+        padding:20px;
+        cursor:pointer;
+    }
+    .mini-scan-box {
+        background:rgba(9,9,18,.98);
+        border:1px solid rgba(201,169,110,.3);
+        border-radius:28px; padding:28px;
+        max-width:480px; width:100%;
+        animation:fadeSlideUp .3s ease;
+        cursor:default;
+    }
+    .mini-scan-head {
+        display:flex; align-items:center; justify-content:space-between;
+        margin-bottom:18px;
+    }
+    .mini-scan-title { font-size:16px; font-weight:700; color:var(--gold); }
+    .mini-scan-close {
+        background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+        color:rgba(255,255,255,.5); font-size:16px; cursor:pointer;
+        padding:6px 12px; border-radius:10px; transition:.2s; line-height:1;
+    }
+    .mini-scan-close:hover { color:#fff; background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.2); }
+    .mini-scan-viewport {
+        position:relative; width:100%; border-radius:18px;
+        overflow:hidden; background:#000; aspect-ratio:4/3;
+        border:1.5px solid rgba(201,169,110,.25);
+    }
+    .mini-scan-viewport video { width:100%;height:100%;object-fit:cover;display:block; }
+    .mini-scan-hint { text-align:center; font-size:12px; color:rgba(255,255,255,.4); margin-top:12px; letter-spacing:.4px; }
+    .mini-scan-err {
+        background:rgba(255,68,85,.08); border:1px solid rgba(255,68,85,.25);
+        border-radius:10px; padding:9px 14px; color:#ff8a94; font-size:13px;
+        margin-top:10px; text-align:center; display:none;
+    }
+
+    /* ── Generation Queue Indicator ── */
+    .gen-indicator {
+        position: fixed; top: 78px; left: 50%; transform: translateX(-50%);
+        z-index: 300; pointer-events: auto;
+        display: none;
+    }
+    .gen-indicator-inner {
+        display: flex; align-items: center; gap: 10px;
+        background: rgba(9,9,18,0.96); border: 1px solid rgba(201,169,110,.38);
+        border-radius: 50px; padding: 9px 22px;
+        font-size: 13px; color: var(--gold); font-weight: 600;
+        backdrop-filter: blur(12px); white-space: nowrap;
+        box-shadow: 0 8px 28px rgba(0,0,0,.5);
+        font-family: 'Noto Kufi Arabic', sans-serif;
+    }
+
+    /* ── Onboarding Tour ── */
+    .tour-highlight {
+        position:fixed; border:2px solid var(--gold); border-radius:18px;
+        box-shadow:0 0 0 9999px rgba(0,0,0,.72), 0 0 0 4px rgba(201,169,110,.15), 0 0 40px rgba(201,169,110,.3);
+        z-index:9001; pointer-events:none; transition:all .35s cubic-bezier(.4,0,.2,1);
+    }
+    .tour-tooltip {
+        position:fixed; background:rgba(9,9,18,.98); border:1.5px solid rgba(201,169,110,.35);
+        border-radius:20px; padding:22px 24px; max-width:310px; width:90%;
+        z-index:9002; box-shadow:0 20px 40px rgba(0,0,0,.6);
+        animation:fadeSlideUp .3s ease;
+    }
+    .tour-step-badge {
+        font-size:10px; color:var(--gold); letter-spacing:1.5px; text-transform:uppercase;
+        margin-bottom:8px; opacity:.7;
+    }
+    .tour-title { font-size:17px; font-weight:700; color:#fff; margin-bottom:8px; }
+    .tour-desc { font-size:13px; color:rgba(255,255,255,.6); line-height:1.6; margin-bottom:18px; }
+    .tour-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .tour-btn-next {
+        padding:9px 22px; border-radius:10px; border:none;
+        background:linear-gradient(135deg,var(--gold),#b8943a); color:#0a0a0a;
+        font-size:13px; font-weight:700; font-family:'Noto Kufi Arabic',sans-serif;
+        cursor:pointer; transition:.2s;
+    }
+    .tour-btn-next:hover { transform:scale(1.04); }
+    .tour-btn-skip {
+        font-size:12px; color:rgba(255,255,255,.3); cursor:pointer;
+        background:none; border:none; font-family:'Noto Kufi Arabic',sans-serif; padding:6px;
+        transition:.2s;
+    }
+    .tour-btn-skip:hover { color:rgba(255,255,255,.6); }
+    .tour-dots { display:flex; gap:5px; }
+    .tour-dot {
+        width:6px; height:6px; border-radius:50%;
+        background:rgba(255,255,255,.2); transition:.2s;
+    }
+    .tour-dot.active { background:var(--gold); width:14px; border-radius:3px; }
+
+    @media (max-width:860px){
+        .modal-split-wrap { flex-direction:column; align-items:center; }
+        .modal-split-wrap .mgmt-modal { width:100%; }
+        .modal-result-panel { width:100%; max-width:440px; }
+    }
+    @media (max-width:680px) {
+        .search-glass { padding:38px 26px; }
+        .gold-text { font-size:26px; }
+        .barcode-input { font-size:18px; letter-spacing:3px; }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+{# JS template variables #}
+<script>
+var IS_MGMT_INIT = {{ mgmt_active|yesno:"true,false" }};
+var MGMT_UNTIL  = {{ mgmt_until|default:"0" }};
+var PRODUCT_COUNT = {{ user.product_count|default:"0" }};
+var MAX_PRODUCTS  = {{ user.max_products|default:"0" }};
+var MALE_MODELS   = [{% for u in male_models %}"{{ u }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+var FEMALE_MODELS = [{% for u in female_models %}"{{ u }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+</script>
+
+<div class="search-page-wrapper">
+    <div class="search-glass">
+
+        <!-- Logo -->
+        <div class="brand-logo-area">
+            <img src="{% static 'img/logo.png' %}" alt="XeusAI" class="brand-logo"
+                 onerror="this.onerror=null;this.style.display='none';document.getElementById('logo-fallback').style.display='block'">
+            <div id="logo-fallback" class="fallback-logo" style="display:none;">
+                XeusAI<span>.</span>
+            </div>
+        </div>
+
+        <div class="gold-text"
+             data-ar="ابحث عن قطعتك المثالية"
+             data-en="Find Your Perfect Piece">Find Your Perfect Piece</div>
+        <div class="sub"
+             data-ar="أدخل الباركود للبدء"
+             data-en="Enter the barcode to start">Enter the barcode to start</div>
+
+        <!-- Barcode field -->
+        <form class="barcode-input-group" id="searchForm" onsubmit="return false;">
+            <input type="text"
+                   id="barcodeField"
+                   class="barcode-input"
+                   placeholder="Barcode"
+                   data-ar-ph="أدخل الباركود"
+                   data-en-ph="Barcode"
+                   autocomplete="off"
+                   autofocus>
+        </form>
+
+        <!-- Scan Container -->
+        <div class="scan-wrap" id="scanWrap" style="display:none">
+            <div class="scan-viewport" id="scanViewport">
+                <div class="scan-line"></div>
+                <div class="scan-corner tl"></div>
+                <div class="scan-corner tr"></div>
+                <div class="scan-corner bl"></div>
+                <div class="scan-corner br"></div>
+            </div>
+            <div class="scan-hint"
+                 data-ar="وجّه الكاميرا نحو الباركود"
+                 data-en="Point camera at barcode">Point camera at barcode</div>
+            <div class="scan-err-box" id="scanErrBox"></div>
+            <div style="text-align:center;margin-top:8px;font-size:11px;color:rgba(255,255,255,.18);letter-spacing:.4px"
+                 data-ar="اكتب 15 للإدخال اليدوي"
+                 data-en="Type 15 for manual input">Type 15 for manual input</div>
+        </div>
+
+        <!-- Status -->
+        <div id="searchStatus" class="search-msg"></div>
+
+        <!-- Management actions -->
+        <div class="mgmt-actions" id="mgmtActions">
+            <div class="mgmt-row">
+                <button class="mgmt-add-btn" id="addBtn"
+                        data-ar="➕ إضافة منتج"
+                        data-en="➕ Add Product"
+                        onclick="openAddModal()">➕ Add Product</button>
+                <button class="mgmt-lock-btn"
+                        data-ar="🔒 إغلاق"
+                        data-en="🔒 Lock"
+                        onclick="deactivateMgmt()">🔒 Lock</button>
+            </div>
+            <div class="quota-info" id="quotaInfo">
+                Products: <strong id="qCount">{{ user.product_count|default:"0" }}</strong> / <strong>{{ user.max_products|default:"0" }}</strong>
+                {% if user.plan_name %}&nbsp;·&nbsp; {{ user.plan_name }}{% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Generation Queue Indicator -->
+<div class="gen-indicator" id="genIndicator">
+    <div class="gen-indicator-inner">
+        <span class="gen-spin">⟳</span>
+        <span id="genIndicatorText">Generating AI video...</span>
+    </div>
+</div>
+
+<!-- Glow lines -->
+<div class="bg-glow-lines">
+    <div class="glow-line" style="top:15%;animation-duration:22s;opacity:.15;"></div>
+    <div class="glow-line" style="top:40%;animation-duration:18s;animation-delay:-7s;opacity:.1;"></div>
+    <div class="glow-line" style="top:70%;animation-duration:25s;animation-delay:-3s;"></div>
+    <div class="glow-line" style="top:88%;animation-duration:20s;opacity:.12;"></div>
+</div>
+
+<!-- ===== Add Product Modal ===== -->
+<div class="mgmt-overlay" id="addOverlay" style="display:none" onclick="if(event.target===this)closeAddModal()">
+    <div class="modal-split-wrap" id="addModalWrap">
+
+    <!-- Left: form -->
+    <div class="mgmt-modal" id="addModalInner">
+        <div class="modal-head">
+            <span class="modal-title"
+                  data-ar="➕ إضافة منتج جديد"
+                  data-en="➕ Add New Product">➕ Add New Product</span>
+            <button class="modal-close" onclick="closeAddModal()">✕</button>
+        </div>
+        <div class="modal-err" id="addErr"></div>
+        <div class="modal-ok"  id="addOk"></div>
+        <form id="addForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mfg">
+                <label data-ar="الباركود *" data-en="Barcode *">Barcode *</label>
+                <div class="barcode-scan-row">
+                    <input class="mfi" type="text" name="barcode" id="addBarcode" placeholder="e.g. 100001" maxlength="50" required>
+                    <button type="button" class="scan-field-btn" onclick="openMiniScan('addBarcode')" title="Scan barcode">📷</button>
+                </div>
+            </div>
+            <div class="mfg">
+                <label data-ar="اسم المنتج (عربي) *" data-en="Name (Arabic) *">اسم المنتج (عربي) *</label>
+                <input class="mfi" type="text" name="name" placeholder="مثال: قميص كاجوال" required>
+            </div>
+            <div class="mfi-row">
+                <div class="mfg">
+                    <label data-ar="الفئة" data-en="Category">Category</label>
+                    <select class="mfi" name="category">
+                        <option value="tops">Tops / قمصان</option>
+                        <option value="bottoms">Bottoms / بنطلونات</option>
+                        <option value="one-pieces">Dresses / فساتين</option>
+                        <option value="outerwear">Outerwear / معاطف</option>
+                    </select>
+                </div>
+                <div class="mfg">
+                    <label data-ar="الجنس" data-en="Gender">Gender</label>
+                    <select class="mfi" name="type_gender" id="addGender" onchange="onGenderChange('add')">
+                        <option value="">اختر الجنس / Choose</option>
+                        <option value="male">ذكر / Male</option>
+                        <option value="female">أنثى / Female</option>
+                        <option value="both">كلاهما / Both</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mfi-row">
+                <div class="mfg">
+                    <label data-ar="صورة الأمام *" data-en="Front Image *">Front Image *</label>
+                    <div class="img-preview" id="addFrontImgPreview" onclick="document.getElementById('addFrontImg').click()">
+                        <div class="empty-message" style="font-size:11px" data-ar="الأمام (مطلوب)" data-en="Front (required)">Front (required)</div>
+                    </div>
+                    <input type="file" id="addFrontImg" name="front_image" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewImg(this,'addFrontImgPreview')" required>
+                </div>
+                <div class="mfg">
+                    <label data-ar="صورة الخلف" data-en="Back Image">Back Image</label>
+                    <div class="img-preview" id="addBackImgPreview" onclick="document.getElementById('addBackImg').click()">
+                        <div class="empty-message" style="font-size:11px" data-ar="الخلف (اختياري)" data-en="Back (optional)">Back (optional)</div>
+                    </div>
+                    <input type="file" id="addBackImg" name="back_image" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewImg(this,'addBackImgPreview')">
+                </div>
+            </div>
+            <!-- Model Toggle -->
+            <div class="model-toggle-row">
+                <label class="model-chk-label">
+                    <input type="checkbox" id="addModelChk" class="model-chk-input" onchange="onModelToggle('add')">
+                    <span data-ar="اختر مودل (اختياري)" data-en="Select Model (optional)">Select Model (optional)</span>
+                </label>
+            </div>
+            <div id="addModelSection" style="display:none" class="model-section-wrap">
+                <div id="addModelGridWrap"></div>
+            </div>
+            <div class="btn-dual-row">
+                <button class="modal-btn btn-save-only" type="button" id="addSaveBtn" onclick="submitAdd(false)"
+                        data-ar="حفظ ✓" data-en="Save ✓">Save ✓</button>
+                <button class="modal-btn" type="button" id="addGenerateBtn" onclick="submitAdd(true)"
+                        data-ar="توليد ▶" data-en="Generate ▶">Generate ▶</button>
+            </div>
+        </form>
+    </div><!-- /addModalInner -->
+
+    <!-- Right: result preview -->
+    <div class="modal-result-panel" id="addResultPanel" style="display:none">
+        <div class="result-panel-title" data-ar="معاينة النتيجة" data-en="Result Preview">Result Preview</div>
+        <div id="addResultContent"></div>
+    </div>
+
+    </div><!-- /addModalWrap -->
+</div>
+
+<!-- ===== Edit / Delete Modal ===== -->
+<div class="mgmt-overlay" id="editOverlay" style="display:none" onclick="if(event.target===this)closeEditModal()">
+    <div class="modal-split-wrap" id="editModalWrap">
+
+    <!-- Left: form -->
+    <div class="mgmt-modal" id="editModalInner">
+        <div class="modal-head">
+            <span class="modal-title"
+                  data-ar="✏️ تعديل المنتج"
+                  data-en="✏️ Edit Product">✏️ Edit Product</span>
+            <button class="modal-close" onclick="closeEditModal()">✕</button>
+        </div>
+        <div class="modal-err" id="editErr"></div>
+        <div class="modal-ok"  id="editOk"></div>
+        <form id="editForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" id="editProductId" value="">
+            <div class="mfg">
+                <label data-ar="الباركود" data-en="Barcode">Barcode</label>
+                <div class="barcode-scan-row">
+                    <input class="mfi" type="text" name="barcode" id="editBarcode" required>
+                    <button type="button" class="scan-field-btn" onclick="openMiniScan('editBarcode')" title="Scan barcode">📷</button>
+                </div>
+            </div>
+            <div class="mfg">
+                <label data-ar="اسم المنتج (عربي)" data-en="Name (Arabic)">اسم المنتج (عربي)</label>
+                <input class="mfi" type="text" name="name" id="editName" required>
+            </div>
+            <div class="mfi-row">
+                <div class="mfg">
+                    <label data-ar="الفئة" data-en="Category">Category</label>
+                    <select class="mfi" name="category" id="editCategory">
+                        <option value="tops">Tops / قمصان</option>
+                        <option value="bottoms">Bottoms / بنطلونات</option>
+                        <option value="one-pieces">Dresses / فساتين</option>
+                        <option value="outerwear">Outerwear / معاطف</option>
+                    </select>
+                </div>
+                <div class="mfg">
+                    <label data-ar="الجنس" data-en="Gender">Gender</label>
+                    <select class="mfi" name="type_gender" id="editGender" onchange="onGenderChange('edit')">
+                        <option value="">اختر الجنس / Choose</option>
+                        <option value="male">ذكر / Male</option>
+                        <option value="female">أنثى / Female</option>
+                        <option value="both">كلاهما / Both</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mfi-row">
+                <div class="mfg">
+                    <label data-ar="صورة الأمام *" data-en="Front Image *">Front Image *</label>
+                    <div class="img-preview" id="editFrontImgPreview" onclick="document.getElementById('editFrontImg').click()" style="height:80px">
+                        <div class="empty-message" style="font-size:11px" data-ar="انقر لتغيير الأمام" data-en="Click to change front">Click to change front</div>
+                    </div>
+                    <input type="file" id="editFrontImg" name="front_image" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewImg(this,'editFrontImgPreview')">
+                </div>
+                <div class="mfg">
+                    <label data-ar="صورة الخلف" data-en="Back Image">Back Image</label>
+                    <div class="img-preview" id="editBackImgPreview" onclick="document.getElementById('editBackImg').click()" style="height:80px">
+                        <div class="empty-message" style="font-size:11px" data-ar="انقر لتغيير الخلف" data-en="Click to change back">Click to change back</div>
+                    </div>
+                    <input type="file" id="editBackImg" name="back_image" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewImg(this,'editBackImgPreview')">
+                </div>
+            </div>
+            <!-- Model Toggle -->
+            <div class="model-toggle-row">
+                <label class="model-chk-label">
+                    <input type="checkbox" id="editModelChk" class="model-chk-input" onchange="onModelToggle('edit')">
+                    <span data-ar="اختر مودل (اختياري)" data-en="Select Model (optional)">Select Model (optional)</span>
+                </label>
+            </div>
+            <div id="editModelSection" style="display:none" class="model-section-wrap">
+                <div id="editModelGridWrap"></div>
+            </div>
+            <div class="btn-dual-row">
+                <button class="modal-btn btn-save-only" type="button" id="editSubmitBtn" onclick="submitEdit(null)"
+                        data-ar="حفظ التعديلات ✓" data-en="Save Changes ✓">Save Changes ✓</button>
+                <button class="modal-btn" type="button" id="editGenerateBtn" onclick="submitEditGenerate()"
+                        data-ar="⟳ توليد" data-en="⟳ Generate">⟳ Generate</button>
+            </div>
+            <button class="modal-del-btn" type="button" onclick="confirmDelete()"
+                    data-ar="🗑️ حذف المنتج" data-en="🗑️ Delete Product">🗑️ Delete Product</button>
+        </form>
+    </div><!-- /editModalInner -->
+
+    <!-- Right: result preview -->
+    <div class="modal-result-panel" id="editResultPanel" style="display:none">
+        <div class="result-panel-title" data-ar="معاينة النتيجة" data-en="Result Preview">Result Preview</div>
+        <div id="editResultContent"></div>
+    </div>
+
+    </div><!-- /editModalWrap -->
+</div>
+
+<!-- ===== Mini Scan Overlay ===== -->
+<div class="mini-scan-overlay" id="miniScanOverlay" style="display:none">
+    <div class="mini-scan-box" id="miniScanBox">
+        <div class="mini-scan-head">
+            <span class="mini-scan-title" data-ar="📷 مسح الباركود" data-en="📷 Scan Barcode">📷 Scan Barcode</span>
+            <button class="mini-scan-close" id="miniScanCloseBtn" type="button">✕</button>
+        </div>
+        <div class="mini-scan-viewport" id="miniScanViewport">
+            <div class="scan-line"></div>
+            <div class="scan-corner tl"></div>
+            <div class="scan-corner tr"></div>
+            <div class="scan-corner bl"></div>
+            <div class="scan-corner br"></div>
+        </div>
+        <div class="mini-scan-hint" data-ar="وجّه الكاميرا نحو الباركود" data-en="Point camera at barcode">Point camera at barcode</div>
+        <div class="mini-scan-err" id="miniScanErr"></div>
+    </div>
+</div>
+
+<script>
+/* ─── i18n ─── */
+var MSGS = {
+    ar: { checking:'🔍 جاري التحقق...', found:'✅ تم العثور على المنتج!', redirecting:'✨ جاري الانتقال...', notFound:'❌ الباركود غير موجود', mgmtOn:'🔓 وضع الإدارة مفعّل', mgmtOff:'🔒 تم إغلاق الإدارة' },
+    en: { checking:'🔍 Checking...', found:'✅ Product found!', redirecting:'✨ Redirecting...', notFound:'❌ Barcode not found', mgmtOn:'🔓 Management mode ON', mgmtOff:'🔒 Management mode OFF' }
+};
+function getLang() { return window._lang || localStorage.getItem('fashionai-lang') || 'en'; }
+function t(k) { return (MSGS[getLang()] || MSGS.en)[k]; }
+
+/* ─── State ─── */
+var MGMT_ACTIVE = IS_MGMT_INIT;
+var isChecking  = false;
+
+/* ─── Elements ─── */
+var barcodeField = document.getElementById('barcodeField');
+var statusEl     = document.getElementById('searchStatus');
+var mgmtActions  = document.getElementById('mgmtActions');
+
+/* ─── Status helpers ─── */
+function showStatus(text, type) {
+    statusEl.textContent = text;
+    statusEl.className   = 'search-msg ' + (type || '');
+    statusEl.style.display = 'block';
+}
+function clearStatus() { statusEl.style.display = 'none'; statusEl.className = 'search-msg'; }
+
+/* ─── Main barcode field ─── */
+barcodeField.addEventListener('input', function() {
+    if (this.value === '15') {
+        this.value = '';
+        setMode('scan');
+        return;
+    }
+    this.classList.remove('error', 'success', 'checking');
+    clearStatus();
+});
+
+barcodeField.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        var val = this.value.trim();
+        if (val) triggerCheck(val);
+    }
+});
+
+var glassBox = document.querySelector('.search-glass');
+if (glassBox) glassBox.addEventListener('wheel', function(e){ e.stopPropagation(); }, {passive:false});
+barcodeField.addEventListener('mousedown', function(e){ e.stopPropagation(); });
+
+/* ─── Core logic ─── */
+function triggerCheck(value) {
+    if (isChecking) return;
+    isChecking = true;
+    barcodeField.classList.add('checking');
+    showStatus(t('checking'), 'checking');
+
+    fetch('/api/product/search/?barcode=' + encodeURIComponent(value))
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        isChecking = false;
+        barcodeField.classList.remove('checking');
+
+        if (data.found) {
+            barcodeField.classList.add('success');
+            showStatus(t('found'), 'success');
+            if (MGMT_ACTIVE) {
+                barcodeField.value = '';
+                setTimeout(function() { loadEditByBarcode(value); }, 300);
+            } else {
+                setTimeout(function() {
+                    showStatus(t('redirecting'), 'success');
+                    window.location.href = '/result/?barcode=' + encodeURIComponent(value);
+                }, 420);
+            }
+        } else {
+            tryManagementPassword(value);
+        }
+    })
+    .catch(function() {
+        isChecking = false;
+        barcodeField.classList.remove('checking');
+        barcodeField.classList.add('error');
+        showStatus(t('notFound'), 'error');
+        barcodeField.value = '';
+        var _fs0 = fromScanMode; fromScanMode = false;
+        setTimeout(function() {
+            barcodeField.classList.remove('error'); clearStatus();
+            if (_fs0) setMode('scan');
+        }, 2500);
+    });
+}
+
+function tryManagementPassword(value) {
+    fetch('/api/management/activate/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+        body: JSON.stringify({ password: value })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        barcodeField.value = '';
+        if (data.success) {
+            if (data.active) {
+                MGMT_ACTIVE = true;
+                mgmtActions.classList.add('visible');
+                barcodeField.classList.add('success');
+                showStatus(t('mgmtOn'), 'success');
+            } else {
+                MGMT_ACTIVE = false;
+                mgmtActions.classList.remove('visible');
+                barcodeField.classList.add('success');
+                showStatus(t('mgmtOff'), 'info');
+            }
+            setTimeout(function() { barcodeField.classList.remove('success'); clearStatus(); }, 2500);
+        } else {
+            barcodeField.classList.add('error');
+            showStatus(t('notFound'), 'error');
+            var _fs1 = fromScanMode; fromScanMode = false;
+            setTimeout(function() {
+                barcodeField.classList.remove('error'); clearStatus();
+                if (_fs1) setMode('scan');
+            }, 2500);
+        }
+    })
+    .catch(function() {
+        barcodeField.classList.add('error');
+        showStatus(t('notFound'), 'error');
+        barcodeField.value = '';
+        var _fs2 = fromScanMode; fromScanMode = false;
+        setTimeout(function() {
+            barcodeField.classList.remove('error'); clearStatus();
+            if (_fs2) setMode('scan');
+        }, 2500);
+    });
+}
+
+function deactivateMgmt() {
+    fetch('/api/management/deactivate/', { method:'POST', headers:{'X-CSRFToken':getCsrf()} });
+    MGMT_ACTIVE = false;
+    mgmtActions.classList.remove('visible');
+    showStatus(t('mgmtOff'), 'info');
+    setTimeout(clearStatus, 2000);
+}
+
+function loadEditByBarcode(barcode) {
+    fetch('/api/product/get/?barcode=' + encodeURIComponent(barcode))
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        if (data.found) openEditModal(data);
+        else { showStatus(t('notFound'), 'error'); setTimeout(clearStatus, 2500); }
+    });
+}
+
+(function() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('nf') === '1') {
+        history.replaceState(null, '', '/search/');
+        barcodeField.classList.add('error');
+        showStatus(t('notFound'), 'error');
+        setTimeout(function(){ barcodeField.classList.remove('error'); clearStatus(); }, 3000);
+    }
+})();
+
+/* ─── Model Selection State ─── */
+var addSelMale    = { url:'' };
+var addSelFemale  = { url:'' };
+var editSelMale   = { url:'' };
+var editSelFemale = { url:'' };
+var _addResultPid = null;
+var _editResultPid    = null;
+var _addPollTimer     = null;
+var _editPollTimer    = null;
+
+function _clearModelSel(prefix) {
+    if (prefix === 'add') { addSelMale = {url:''}; addSelFemale = {url:''}; }
+    else                  { editSelMale = {url:''}; editSelFemale = {url:''}; }
+}
+
+function onModelToggle(prefix) {
+    var chk     = document.getElementById(prefix + 'ModelChk');
+    var section = document.getElementById(prefix + 'ModelSection');
+    if (!section) return;
+    if (chk && chk.checked) {
+        section.style.display = 'block';
+        renderModelGrid(prefix);
+    } else {
+        section.style.display = 'none';
+        _clearModelSel(prefix);
+    }
+}
+
+function onGenderChange(prefix) {
+    var chk = document.getElementById(prefix + 'ModelChk');
+    if (chk && chk.checked) renderModelGrid(prefix);
+}
+
+function renderModelGrid(prefix) {
+    var wrap     = document.getElementById(prefix + 'ModelGridWrap');
+    var genderEl = document.getElementById(prefix + 'Gender');
+    if (!wrap) return;
+    _clearModelSel(prefix);
+    wrap.innerHTML = '';
+    var gender = genderEl ? genderEl.value : '';
+
+    if (!gender) {
+        wrap.innerHTML = '<div class="model-hint-text">اختر الجنس من الأعلى أولاً<br><span style="font-size:11px;opacity:.7">Choose gender first</span></div>';
+        return;
+    }
+
+    var showMale   = (gender === 'male'   || gender === 'both');
+    var showFemale = (gender === 'female' || gender === 'both');
+
+    if (showMale && MALE_MODELS.length) {
+        wrap.appendChild(_mkGenderSection('male',   MALE_MODELS,   prefix));
+    }
+    if (showFemale && FEMALE_MODELS.length) {
+        wrap.appendChild(_mkGenderSection('female', FEMALE_MODELS, prefix));
+    }
+    if (!wrap.children.length) {
+        wrap.innerHTML = '<div class="model-hint-text">لا توجد مودلز متاحة<br><span style="font-size:11px;opacity:.7">No models available</span></div>';
+    }
+}
+
+function _mkGenderSection(gender, models, prefix) {
+    var sec = document.createElement('div');
+    sec.className = 'model-gender-section';
+    var title = document.createElement('div');
+    title.className = 'model-gender-title ' + gender;
+    title.textContent = gender === 'male' ? '♂ ذكور / Male' : '♀ إناث / Female';
+    sec.appendChild(title);
+    var row = document.createElement('div');
+    row.className = 'model-card-row';
+    models.forEach(function(url, i) {
+        var card = _mkModelCard2(url, gender, i + 1);
+        card.onclick = function() { _pickModel(card, gender, url, prefix); };
+        row.appendChild(card);
+    });
+    sec.appendChild(row);
+    return sec;
+}
+
+function _mkModelCard2(url, gender, num) {
+    var card = document.createElement('div');
+    card.className = 'model-card';
+    card.dataset.gender = gender;
+    card.dataset.url    = url;
+    if (url) {
+        var img = document.createElement('img');
+        img.src = url;
+        img.alt = (gender === 'male' ? 'M' : 'F') + num;
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+        card.appendChild(img);
+    } else {
+        card.innerHTML = '<div class="mc-no-icon">' + (gender === 'male' ? '♂' : '♀') + '</div>' +
+                         '<div class="mc-label">' + num + '</div>';
+    }
+    var chk = document.createElement('div');
+    chk.className = 'mc-check';
+    chk.textContent = '✓';
+    card.appendChild(chk);
+    return card;
+}
+
+function _pickModel(card, gender, url, prefix) {
+    var wrap     = document.getElementById(prefix + 'ModelGridWrap');
+    var wasActive = card.classList.contains('mc-active');
+    if (wrap) {
+        wrap.querySelectorAll('.model-card[data-gender="' + gender + '"]').forEach(function(c) {
+            c.classList.remove('mc-active');
+        });
+    }
+    if (!wasActive) {
+        card.classList.add('mc-active');
+        if (prefix === 'add') {
+            if (gender === 'male') addSelMale  = {url:url};
+            else                   addSelFemale = {url:url};
+        } else {
+            if (gender === 'male') editSelMale  = {url:url};
+            else                   editSelFemale = {url:url};
+        }
+    } else {
+        if (prefix === 'add') {
+            if (gender === 'male') addSelMale  = {url:''};
+            else                   addSelFemale = {url:''};
+        } else {
+            if (gender === 'male') editSelMale  = {url:''};
+            else                   editSelFemale = {url:''};
+        }
+    }
+}
+
+/* ─── Add Modal ─── */
+function openAddModal() {
+    _addResultPid = null;
+    if (_addPollTimer) { clearInterval(_addPollTimer); _addPollTimer = null; }
+    document.getElementById('addOverlay').style.display = 'flex';
+    document.getElementById('addModalWrap').classList.remove('split-open');
+    document.getElementById('addResultPanel').style.display = 'none';
+    document.getElementById('addResultContent').innerHTML = '';
+    document.getElementById('addErr').style.display = 'none';
+    document.getElementById('addOk').style.display  = 'none';
+    document.getElementById('addForm').reset();
+    
+    // Reset image previews
+    var fp2 = document.getElementById('addFrontImgPreview');
+    if (fp2) fp2.innerHTML = '<div class="empty-message" style="font-size:11px" data-ar="الأمام (مطلوب)" data-en="Front (required)">Front (required)</div>';
+    var bp2 = document.getElementById('addBackImgPreview');
+    if (bp2) bp2.innerHTML = '<div class="empty-message" style="font-size:11px" data-ar="الخلف (اختياري)" data-en="Back (optional)">Back (optional)</div>';
+    
+    document.getElementById('addSaveBtn').disabled     = false;
+    document.getElementById('addSaveBtn').textContent  = 'Save ✓';
+    document.getElementById('addGenerateBtn').disabled    = false;
+    document.getElementById('addGenerateBtn').textContent = 'Generate ▶';
+    var addChk = document.getElementById('addModelChk');
+    if (addChk) addChk.checked = false;
+    var addSec = document.getElementById('addModelSection');
+    if (addSec) addSec.style.display = 'none';
+    _clearModelSel('add');
+    setTimeout(function(){ document.getElementById('addBarcode').focus(); }, 100);
+}
+
+function closeAddModal() {
+    document.getElementById('addOverlay').style.display = 'none';
+    if (_addPollTimer) { clearInterval(_addPollTimer); _addPollTimer = null; }
+    _addResultPid = null;
+}
+
+function previewImg(input, previewId) {
+    var prev = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        var r = new FileReader();
+        r.onload = function(e){
+            prev.innerHTML = '<img src="' + e.target.result + '" alt="">';
+        };
+        r.readAsDataURL(input.files[0]);
+    }
+}
+
+function submitAdd(doGenerate) {
+    if (doGenerate && _addResultPid !== null) {
+        _startGenerateAll('add', _addResultPid, _addFormCategory());
+        return;
+    }
+    var errEl = document.getElementById('addErr');
+    var okEl  = document.getElementById('addOk');
+    var btn   = doGenerate ? document.getElementById('addGenerateBtn') : document.getElementById('addSaveBtn');
+    errEl.style.display = 'none'; okEl.style.display = 'none';
+    var fd = new FormData(document.getElementById('addForm'));
+    if (!fd.get('barcode') || !fd.get('name')) { errEl.textContent = 'Barcode and name are required.'; errEl.style.display = 'block'; return; }
+    if (!fd.get('front_image') || !fd.get('front_image').size) { errEl.textContent = getLang() === 'ar' ? 'صورة الأمام مطلوبة.' : 'Front image is required.'; errEl.style.display = 'block'; return; }
+    btn.disabled = true; btn.textContent = 'Saving...';
+
+    if (fd.get('type_gender') === 'both') fd.set('type_gender', '');
+    fetch('/api/product/add/', { method:'POST', headers:{'X-CSRFToken':getCsrf()}, body:fd })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        btn.disabled = false;
+        btn.textContent = doGenerate ? 'Generate ▶' : 'Save ✓';
+        if (data.success) {
+            PRODUCT_COUNT++;
+            document.getElementById('qCount').textContent = PRODUCT_COUNT;
+            _addResultPid = data.product_id;
+            if (doGenerate) {
+                okEl.textContent = '✅ Saved! Generating...'; okEl.style.display = 'block';
+                _startGenerateAll('add', data.product_id, _addFormCategory());
+            } else {
+                okEl.textContent = '✅ Product saved!'; okEl.style.display = 'block';
+                document.getElementById('addForm').reset();
+                var _emptyMsg = getLang() === 'ar';
+                var fp = document.getElementById('addFrontImgPreview');
+                if (fp) fp.innerHTML = '<div class="empty-message" style="font-size:11px">' + (_emptyMsg ? 'الأمام (مطلوب)' : 'Front (required)') + '</div>';
+                var bp = document.getElementById('addBackImgPreview');
+                if (bp) bp.innerHTML = '<div class="empty-message" style="font-size:11px">' + (_emptyMsg ? 'الخلف (اختياري)' : 'Back (optional)') + '</div>';
+                _addResultPid = null;
+                var addChkReset = document.getElementById('addModelChk');
+                if (addChkReset) addChkReset.checked = false;
+                var addSecReset = document.getElementById('addModelSection');
+                if (addSecReset) addSecReset.style.display = 'none';
+                _clearModelSel('add');
+            }
+        } else {
+            errEl.textContent = data.error || 'Error saving product.'; errEl.style.display = 'block';
+        }
+    })
+    .catch(function(){
+        btn.disabled = false;
+        btn.textContent = doGenerate ? 'Generate ▶' : 'Save ✓';
+        errEl.textContent = 'Connection error.'; errEl.style.display = 'block';
+    });
+}
+
+function _addFormCategory() {
+    var el = document.querySelector('#addForm select[name=category]');
+    return el ? el.value : 'tops';
+}
+
+/* ─── Edit/Delete Modal ─── */
+function openEditModal(product) {
+    _editResultPid = product.id;
+    if (_editPollTimer) { clearInterval(_editPollTimer); _editPollTimer = null; }
+
+    document.getElementById('editOverlay').style.display = 'flex';
+    document.getElementById('editErr').style.display = 'none';
+    document.getElementById('editOk').style.display  = 'none';
+    document.getElementById('editProductId').value  = product.id;
+    document.getElementById('editBarcode').value    = product.barcode;
+    document.getElementById('editName').value       = product.name;
+    document.getElementById('editCategory').value   = product.category || 'tops';
+    document.getElementById('editGender').value     = product.type_gender || 'both';
+    
+    // Front image preview
+    var frontPrev = document.getElementById('editFrontImgPreview');
+    frontPrev.innerHTML = '';
+    var frontSrc = product.front_image || product.image_url;
+    if (frontSrc) {
+        var frontEl = document.createElement('img');
+        frontEl.alt = ''; frontEl.src = frontSrc;
+        frontEl.onerror = function() {
+            frontPrev.innerHTML = '<div class="empty-message" style="font-size:11px;color:rgba(255,100,100,.7)">صورة الأمام غير متوفرة</div>';
+        };
+        frontPrev.appendChild(frontEl);
+    } else {
+        frontPrev.innerHTML = '<div class="empty-message" style="font-size:11px">انقر لتغيير الأمام</div>';
+    }
+    // Back image preview
+    var backPrev = document.getElementById('editBackImgPreview');
+    backPrev.innerHTML = '';
+    if (product.back_image) {
+        var backEl = document.createElement('img');
+        backEl.alt = ''; backEl.src = product.back_image;
+        backEl.onerror = function() {
+            backPrev.innerHTML = '<div class="empty-message" style="font-size:11px;color:rgba(255,100,100,.7)">صورة الخلف غير متوفرة</div>';
+        };
+        backPrev.appendChild(backEl);
+    } else {
+        backPrev.innerHTML = '<div class="empty-message" style="font-size:11px">انقر لتغيير الخلف</div>';
+    }
+    
+    document.getElementById('editSubmitBtn').disabled    = false;
+    document.getElementById('editSubmitBtn').textContent = 'Save Changes ✓';
+    document.getElementById('editGenerateBtn').disabled    = false;
+    document.getElementById('editGenerateBtn').textContent = '⟳ Generate';
+
+    var editChk = document.getElementById('editModelChk');
+    if (editChk) editChk.checked = false;
+    var editSec = document.getElementById('editModelSection');
+    if (editSec) editSec.style.display = 'none';
+    _clearModelSel('edit');
+
+    var hasMale   = !!product.video_male;
+    var hasFemale = !!product.video_female;
+    var panel   = document.getElementById('editResultPanel');
+    var content = document.getElementById('editResultContent');
+    if ((hasMale || hasFemale) && panel && content) {
+        panel.style.display = 'block';
+        var showLabels = hasMale && hasFemale;
+        var html = '';
+        if (hasMale)   html += _buildVidBlock(product.video_male,   'video_male',   showLabels ? '♂ Male'   : null, 'edit', product.id);
+        if (hasFemale) html += _buildVidBlock(product.video_female, 'video_female', showLabels ? '♀ Female' : null, 'edit', product.id);
+        content.innerHTML = html;
+    } else if (panel) {
+        panel.style.display = 'none';
+        if (content) content.innerHTML = '';
+    }
+}
+
+function closeEditModal() {
+    document.getElementById('editOverlay').style.display = 'none';
+    if (_editPollTimer) { clearInterval(_editPollTimer); _editPollTimer = null; }
+    _editResultPid = null;
+}
+
+function submitEdit(onDone) {
+    var pid   = document.getElementById('editProductId').value;
+    var errEl = document.getElementById('editErr');
+    var okEl  = document.getElementById('editOk');
+    var btn   = document.getElementById('editSubmitBtn');
+    errEl.style.display = 'none'; okEl.style.display = 'none';
+    var fd = new FormData(document.getElementById('editForm'));
+    if (fd.get('type_gender') === 'both') fd.set('type_gender', '');
+    btn.disabled = true; btn.textContent = 'Saving...';
+    fetch('/api/product/update/' + pid + '/', { method:'POST', headers:{'X-CSRFToken':getCsrf()}, body:fd })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        btn.disabled = false; btn.textContent = 'Save Changes ✓';
+        if (data.success) {
+            okEl.textContent = '✅ Updated!'; okEl.style.display = 'block';
+            if (typeof onDone === 'function') onDone();
+        } else {
+            errEl.textContent = data.error || 'Update failed.'; errEl.style.display = 'block';
+        }
+    })
+    .catch(function(){
+        btn.disabled = false; btn.textContent = 'Save Changes ✓';
+        errEl.textContent = 'Connection error.'; errEl.style.display = 'block';
+    });
+}
+
+function submitEditGenerate() {
+    submitEdit(function() {
+        var pid = _editResultPid || document.getElementById('editProductId').value;
+        if (!pid) return;
+        var cat = (document.getElementById('editCategory') || {}).value || 'tops';
+        _startGenerateAll('edit', pid, cat);
+    });
+}
+
+function confirmDelete() {
+    if (!confirm('Delete this product permanently?')) return;
+    var pid = document.getElementById('editProductId').value;
+    fetch('/api/product/delete/' + pid + '/', { method:'POST', headers:{'X-CSRFToken':getCsrf()} })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        if (data.success) {
+            PRODUCT_COUNT = Math.max(0, PRODUCT_COUNT - 1);
+            document.getElementById('qCount').textContent = PRODUCT_COUNT;
+            closeEditModal();
+            showStatus('🗑️ Product deleted.', 'info');
+            setTimeout(clearStatus, 2000);
+        }
+    });
+}
+
+/* ─── CSRF ─── */
+function getCsrf() {
+    var name = 'csrftoken=', cookies = document.cookie.split(';');
+    for (var i = 0; i < cookies.length; i++) {
+        var c = cookies[i].trim();
+        if (c.indexOf(name) === 0) return c.substring(name.length);
+    }
+    return '';
+}
+
+/* ─── Init ─── */
+var _toggleBuf   = '';
+var _toggleTimer = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (MGMT_ACTIVE) mgmtActions.classList.add('visible');
+
+    if ('Notification' in window && Notification.permission === 'default') {
+        setTimeout(function() { Notification.requestPermission(); }, 3000);
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { closeAddModal(); closeEditModal(); closeMiniScan(); closeTour(); }
+
+        if (currentMode === 'scan' && e.key.length === 1) {
+            _toggleBuf += e.key;
+            clearTimeout(_toggleTimer);
+            _toggleTimer = setTimeout(function() { _toggleBuf = ''; }, 1500);
+            if (_toggleBuf.slice(-2) === '15') {
+                _toggleBuf = '';
+                clearTimeout(_toggleTimer);
+                setMode('manual');
+            }
+        }
+    });
+
+    setMode('scan');
+});
+
+/* ─── Generation Queue Tracker ─── */
+var genQueue       = [];
+var genPollTimer   = null;
+
+function startGenTracking(productId) {
+    if (genQueue.indexOf(productId) === -1) {
+        genQueue.push(productId);
+    }
+    updateGenIndicator();
+    if (!genPollTimer) {
+        genPollTimer = setInterval(pollGenQueue, 5000);
+    }
+}
+
+function pollGenQueue() {
+    if (genQueue.length === 0) {
+        clearInterval(genPollTimer);
+        genPollTimer = null;
+        document.getElementById('genIndicator').style.display = 'none';
+        return;
+    }
+    var toRemove = [];
+    var pending  = genQueue.map(function(pid) {
+        return fetch('/api/generation-status/' + pid + '/')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.status === 'done') toRemove.push(pid);
+            })
+            .catch(function() {});
+    });
+    Promise.all(pending).then(function() {
+        if (toRemove.length > 0 && 'Notification' in window && Notification.permission === 'granted') {
+            var lang = getLang();
+            var msg = toRemove.length > 1
+                ? (lang === 'ar' ? 'تم توليد ' + toRemove.length + ' فيديوهات بنجاح ✅' : toRemove.length + ' AI videos ready ✅')
+                : (lang === 'ar' ? 'تم توليد الفيديو بنجاح ✅' : 'AI video is ready ✅');
+            try { new Notification('XeusAI', { body: msg, icon: '/static/img/logo.png' }); } catch(e){}
+        }
+        genQueue = genQueue.filter(function(id) { return toRemove.indexOf(id) === -1; });
+        updateGenIndicator();
+        if (genQueue.length === 0) {
+            clearInterval(genPollTimer);
+            genPollTimer = null;
+        }
+    });
+}
+
+function updateGenIndicator() {
+    var el   = document.getElementById('genIndicator');
+    var text = document.getElementById('genIndicatorText');
+    if (genQueue.length === 0) {
+        el.style.display = 'none';
+    } else {
+        el.style.display = 'block';
+        var n    = genQueue.length;
+        var lang = getLang();
+        if (lang === 'ar') {
+            text.textContent = n > 1 ? 'جاري توليد ' + n + ' فيديوهات...' : 'جاري توليد الفيديو...';
+        } else {
+            text.textContent = n > 1 ? 'Generating ' + n + ' AI videos...' : 'Generating AI video...';
+        }
+    }
+}
+
+/* ─── Barcode Scanner ───────────────────────────────────────────────────────── */
+var scanStream   = null;
+var scanVideoEl  = null;
+var scanCanvas   = null;
+var scanCtx      = null;
+var scanTimer    = null;
+var _zxReader    = null;
+var lastCode     = null;
+var codeHits     = 0;
+var fromScanMode = false;
+var currentMode  = 'manual';
+
+function setMode(mode) {
+    currentMode = mode;
+    var form     = document.getElementById('searchForm');
+    var scanWrap = document.getElementById('scanWrap');
+    if (mode === 'scan') {
+        form.style.display     = 'none';
+        scanWrap.style.display = 'block';
+        startScanner();
+    } else {
+        scanWrap.style.display = 'none';
+        form.style.display     = 'block';
+        stopScanner();
+        barcodeField.value = '';
+        clearStatus();
+        setTimeout(function(){ barcodeField.focus(); }, 80);
+    }
+}
+
+function showScanMsg(msg, color) {
+    var el = document.getElementById('scanErrBox');
+    if (!el) return;
+    el.textContent   = msg;
+    el.style.color   = color || '#ff8a94';
+    el.style.display = 'block';
+}
+function clearScanMsg() {
+    var el = document.getElementById('scanErrBox');
+    if (el) el.style.display = 'none';
+}
+
+function onCodeFound(code) {
+    fromScanMode = true;
+    stopScanner();
+    setMode('manual');
+    barcodeField.value = code;
+    triggerCheck(code);
+}
+
+function startScanner() {
+    clearScanMsg();
+    lastCode = null; codeHits = 0;
+    var vp  = document.getElementById('scanViewport');
+    var old = vp.querySelector('video');
+    if (old) old.remove();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showScanMsg(getLang() === 'ar' ? '⚠️ الكاميرا غير مدعومة في هذا المتصفح' : '⚠️ Camera not supported in this browser');
+        return;
+    }
+
+    showScanMsg(getLang() === 'ar' ? '⏳ جاري فتح الكاميرا...' : '⏳ Opening camera...', '#C9A96E');
+
+    scanVideoEl = document.createElement('video');
+    scanVideoEl.setAttribute('playsinline', '');
+    scanVideoEl.muted = true;
+    scanVideoEl.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+    vp.appendChild(scanVideoEl);
+
+    scanCanvas = document.createElement('canvas');
+    scanCanvas.style.display = 'none';
+    document.body.appendChild(scanCanvas);
+    scanCtx = scanCanvas.getContext('2d');
+
+    navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    })
+    .then(function(stream) {
+        scanStream = stream;
+        scanVideoEl.srcObject = stream;
+        return scanVideoEl.play();
+    })
+    .then(function() {
+        loadZXing(function() {
+            clearScanMsg();
+            if (!_zxReader) _zxReader = new ZXing.MultiFormatReader();
+            scanTimer = setInterval(scanFrame, 350);
+        });
+    })
+    .catch(function(err) {
+        var lang   = getLang();
+        var denied = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError';
+        showScanMsg(lang === 'ar'
+            ? (denied ? '⚠️ يرجى السماح للمتصفح بالوصول إلى الكاميرا' : '⚠️ تعذّر تشغيل الكاميرا')
+            : (denied ? '⚠️ Please allow camera access in your browser' : '⚠️ Camera unavailable'));
+        if (scanVideoEl) { scanVideoEl.remove(); scanVideoEl = null; }
+        if (scanCanvas)  { scanCanvas.remove();  scanCanvas  = null; }
+    });
+}
+
+function scanFrame() {
+    if (!scanVideoEl || !scanCanvas || !scanCtx || !_zxReader) return;
+    if (scanVideoEl.readyState < 2) return;
+    var w = scanVideoEl.videoWidth;
+    var h = scanVideoEl.videoHeight;
+    if (!w || !h) return;
+
+    if (scanCanvas.width !== w)  scanCanvas.width  = w;
+    if (scanCanvas.height !== h) scanCanvas.height = h;
+    scanCtx.drawImage(scanVideoEl, 0, 0, w, h);
+
+    try {
+        var lum    = new ZXing.HTMLCanvasElementLuminanceSource(scanCanvas);
+        var bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum));
+        var result = _zxReader.decode(bitmap);
+        var code   = result.getText();
+        if (!code) return;
+        if (code === lastCode) {
+            if (++codeHits >= 2) onCodeFound(code);
+        } else { lastCode = code; codeHits = 1; }
+    } catch(e) { }
+}
+
+function stopScanner() {
+    if (scanTimer)   { clearInterval(scanTimer);   scanTimer   = null; }
+    if (scanStream)  { scanStream.getTracks().forEach(function(t){ t.stop(); }); scanStream = null; }
+    if (scanVideoEl) { scanVideoEl.remove(); scanVideoEl = null; }
+    if (scanCanvas)  { scanCanvas.remove();  scanCanvas  = null; }
+    scanCtx = null; lastCode = null; codeHits = 0;
+}
+
+function loadZXing(cb) {
+    if (window.ZXing && window.ZXing.MultiFormatReader) { cb(); return; }
+    var s    = document.createElement('script');
+    s.src    = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js';
+    s.onload = cb;
+    s.onerror = function() {
+        showScanMsg(getLang() === 'ar' ? '⚠️ فشل تحميل مكتبة القراءة' : '⚠️ Failed to load barcode library');
+    };
+    document.head.appendChild(s);
+}
+
+window.addEventListener('pagehide', stopScanner);
+
+/* ─── Generate + Result Panel ──────────────────────────────────────────────── */
+
+function _startGenerateAll(prefix, productId, category) {
+    var genderEl = document.getElementById(prefix + 'Gender');
+    var gender   = genderEl ? genderEl.value : '';
+    var chk      = document.getElementById(prefix + 'ModelChk');
+    var useModel = chk && chk.checked;
+
+    var selMale   = prefix === 'add' ? addSelMale   : editSelMale;
+    var selFemale = prefix === 'add' ? addSelFemale : editSelFemale;
+
+    var jobs = [];
+    if (gender === 'male') {
+        jobs.push({ model_url: useModel ? (selMale.url   || '') : '', target_col: 'video_male' });
+    } else if (gender === 'female') {
+        jobs.push({ model_url: useModel ? (selFemale.url || '') : '', target_col: 'video_female' });
+    } else if (gender === 'both') {
+        jobs.push({ model_url: useModel ? (selMale.url   || '') : '', target_col: 'video_male' });
+        jobs.push({ model_url: useModel ? (selFemale.url || '') : '', target_col: 'video_female' });
+    } else {
+        jobs.push({ model_url: '', target_col: 'video_male' });
+    }
+
+    var panel   = document.getElementById(prefix + 'ResultPanel');
+    var content = document.getElementById(prefix + 'ResultContent');
+    if (panel)   panel.style.display = 'block';
+
+    // Show spinner(s) matching the number of jobs
+    if (content) {
+        var spinHtml = '';
+        if (jobs.length === 2) {
+            spinHtml =
+                '<div class="result-gender-label male-label">♂ Male</div>' +
+                '<div class="result-video-box"><div class="result-gen-spinner"><span class="result-spin-icon">⟳</span><div class="result-gen-text">Generating...</div></div></div>' +
+                '<div class="result-gender-label female-label">♀ Female</div>' +
+                '<div class="result-video-box"><div class="result-gen-spinner"><span class="result-spin-icon">⟳</span><div class="result-gen-text">Generating...</div></div></div>';
+        } else {
+            spinHtml = '<div class="result-video-box"><div class="result-gen-spinner"><span class="result-spin-icon">⟳</span><div class="result-gen-text">Generating AI video...</div></div></div>';
+        }
+        content.innerHTML = spinHtml;
+    }
+
+    startGenTracking(productId);
+    var expectedCols = jobs.map(function(j){ return j.target_col; });
+
+    fetch('/api/product/generate/', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+        body: JSON.stringify({product_id: productId, jobs: jobs, category: category})
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        if (!data.success) {
+            if (content) content.innerHTML = '<div class="modal-err" style="display:block">' + _esc(data.error || 'Generation failed') + '</div>';
+            return;
+        }
+        _pollAllResults(productId, prefix, expectedCols);
+    })
+    .catch(function(){
+        if (content) content.innerHTML = '<div class="modal-err" style="display:block">Connection error</div>';
+    });
+}
+
+/* Regenerate ONE video (single gender/column) */
+function _regenOneVideo(prefix, col) {
+    var gender  = (col === 'video_male') ? 'male' : 'female';
+    var pid     = prefix === 'add' ? _addResultPid : (_editResultPid || document.getElementById('editProductId').value);
+    var cat     = prefix === 'add' ? _addFormCategory() : ((document.getElementById('editCategory') || {}).value || 'tops');
+    if (!pid) return;
+
+    var selModel = prefix === 'add'
+        ? (gender === 'male' ? addSelMale  : addSelFemale)
+        : (gender === 'male' ? editSelMale : editSelFemale);
+
+    if (!selModel || !selModel.url) {
+        // Auto-check the model checkbox and show the correct gender's models
+        var chk = document.getElementById(prefix + 'ModelChk');
+        if (chk && !chk.checked) { chk.checked = true; onModelToggle(prefix); }
+
+        // Override gender selector temporarily to show only the target gender
+        var genderEl = document.getElementById(prefix + 'Gender');
+        var origGender = genderEl ? genderEl.value : '';
+        if (genderEl && origGender === 'both') {
+            genderEl.value = gender;
+            renderModelGrid(prefix);
+        }
+
+        var errEl = document.getElementById(prefix + 'Err');
+        if (errEl) {
+            errEl.textContent = gender === 'male'
+                ? 'يرجى اختيار مودل ذكر لإعادة التوليد'
+                : 'يرجى اختيار مودل أنثى لإعادة التوليد';
+            errEl.style.display = 'block';
+            setTimeout(function() { errEl.style.display = 'none'; }, 4000);
+        }
+
+        // Restore gender value after rendering
+        if (genderEl && origGender === 'both') genderEl.value = origGender;
+        return;
+    }
+
+    // Show spinner for this specific block
+    var content = document.getElementById(prefix + 'ResultContent');
+    if (content) {
+        var boxes = content.querySelectorAll('.result-video-box');
+        var idx   = (col === 'video_male') ? 0 : (boxes.length > 1 ? 1 : 0);
+        if (boxes[idx]) {
+            boxes[idx].innerHTML = '<div class="result-gen-spinner"><span class="result-spin-icon">⟳</span><div class="result-gen-text">Regenerating...</div></div>';
+        }
+    }
+
+    startGenTracking(pid);
+    fetch('/api/product/generate/', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+        body: JSON.stringify({ product_id: pid, jobs: [{ model_url: selModel.url, target_col: col }], category: cat })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        if (!data.success) {
+            var errEl = document.getElementById(prefix + 'Err');
+            if (errEl) { errEl.textContent = data.error || 'Generation failed'; errEl.style.display = 'block'; }
+            return;
+        }
+        _pollAllResults(pid, prefix, [col]);
+    })
+    .catch(function(){
+        var errEl = document.getElementById(prefix + 'Err');
+        if (errEl) { errEl.textContent = 'Connection error'; errEl.style.display = 'block'; }
+    });
+}
+
+function _pollAllResults(productId, prefix, expectedCols) {
+    if (prefix === 'add'  && _addPollTimer)  { clearInterval(_addPollTimer);  _addPollTimer  = null; }
+    if (prefix === 'edit' && _editPollTimer) { clearInterval(_editPollTimer); _editPollTimer = null; }
+
+    var timer = setInterval(function() {
+        fetch('/api/generation-status/' + productId + '/')
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            var allReady = (expectedCols || []).every(function(col) {
+                return col === 'video_female' ? !!data.video_female : !!data.video_male;
+            });
+            if (data.status === 'done' || allReady) {
+                clearInterval(timer);
+                if (prefix === 'add')  _addPollTimer  = null;
+                else                   _editPollTimer = null;
+                _renderVideosInPanel(prefix, productId, data.video_male || '', data.video_female || '');
+            }
+        })
+        .catch(function(){});
+    }, 4000);
+
+    if (prefix === 'add')  _addPollTimer  = timer;
+    else                   _editPollTimer = timer;
+}
+
+function _buildVidBlock(url, col, label, prefix, productId) {
+    var isV = url && (url.indexOf('.mp4') > -1 || url.indexOf('.webm') > -1 || url.indexOf('.mov') > -1);
+    var media = isV
+        ? '<video autoplay muted loop playsinline src="' + url + '" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\';this.parentElement.innerHTML+=\'<div style=\\\'color:#ff8a94;font-size:12px;text-align:center;padding:20px\\\'>⚠️ Video unavailable</div>\'"></video>'
+        : '<img src="' + url + '" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\';this.parentElement.innerHTML+=\'<div style=\\\'color:#ff8a94;font-size:12px;text-align:center;padding:20px\\\'>⚠️ Unavailable</div>\'">';
+    var labelCls = label ? (col === 'video_male' ? 'result-gender-label male-label' : 'result-gender-label female-label') : '';
+    return (label ? '<div class="' + labelCls + '">' + label + '</div>' : '') +
+        '<div class="result-video-box">' + media + '</div>' +
+        '<div class="result-action-row">' +
+        '<button class="result-regen-btn" onclick="_regenOneVideo(\'' + prefix + '\',\'' + col + '\')">⟳ Regen</button>' +
+        '<button class="result-del-btn" onclick="_deleteResult(\'' + prefix + '\',' + productId + ',\'' + col + '\')" title="Delete">🗑️</button>' +
+        '</div>';
+}
+
+function _renderVideosInPanel(prefix, productId, maleUrl, femaleUrl) {
+    var content = document.getElementById(prefix + 'ResultContent');
+    if (!content) return;
+    var hasMale   = !!maleUrl;
+    var hasFemale = !!femaleUrl;
+    if (!hasMale && !hasFemale) {
+        content.innerHTML = '<div style="padding:20px;text-align:center;color:rgba(255,255,255,.3);font-size:13px">No result yet</div>';
+        return;
+    }
+    var showLabels = hasMale && hasFemale;
+    var html = '';
+    if (hasMale)   html += _buildVidBlock(maleUrl,   'video_male',   showLabels ? '♂ Male'   : null, prefix, productId);
+    if (hasFemale) html += _buildVidBlock(femaleUrl, 'video_female', showLabels ? '♀ Female' : null, prefix, productId);
+    content.innerHTML = html;
+}
+
+function _renderResult(contentId, isLoading, videoUrl, targetCol, productId, prefix, errorMsg) {
+    var el = document.getElementById(contentId);
+    if (!el) return;
+
+    if (errorMsg) {
+        el.innerHTML = '<div class="modal-err" style="display:block">' + _esc(errorMsg) + '</div>';
+        return;
+    }
+
+    if (isLoading) {
+        el.innerHTML =
+            '<div class="result-video-box">' +
+              '<div class="result-gen-spinner">' +
+                '<span class="result-spin-icon">⟳</span>' +
+                '<div class="result-gen-text" data-ar="جاري التوليد..." data-en="Generating AI video...">Generating AI video...</div>' +
+              '</div>' +
+            '</div>';
+        return;
+    }
+
+    var isVid = videoUrl && (videoUrl.indexOf('.mp4') > -1 || videoUrl.indexOf('.webm') > -1 || videoUrl.indexOf('.mov') > -1);
+    var media = videoUrl
+        ? (isVid
+            ? '<video autoplay muted loop playsinline src="' + videoUrl + '" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\';this.parentElement.innerHTML+=\'<div style=\\\'color:#ff8a94;font-size:12px;text-align:center;padding:20px\\\'>⚠️ Media unavailable</div>\'"></video>'
+            : '<img src="' + videoUrl + '" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\';this.parentElement.innerHTML+=\'<div style=\\\'color:#ff8a94;font-size:12px;text-align:center;padding:20px\\\'>⚠️ Image unavailable</div>\'">')
+        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:13px;text-align:center;padding:10px">No result yet</div>';
+
+    var actions = videoUrl
+        ? '<div class="result-action-row">' +
+              '<button class="result-regen-btn" onclick="_regenFromPanel(\'' + prefix + '\')" data-ar="⟳ إعادة التوليد" data-en="⟳ Regenerate">⟳ Regenerate</button>' +
+              '<button class="result-del-btn"   onclick="_deleteResult(\'' + prefix + '\',' + productId + ',\'' + targetCol + '\')" title="Delete">🗑️</button>' +
+          '</div>'
+        : '';
+
+    el.innerHTML = '<div class="result-video-box">' + media + '</div>' + actions;
+}
+
+function _regenFromPanel(prefix) {
+    /* Legacy fallback — not called anymore, kept for safety */
+    var pid = prefix === 'add' ? _addResultPid : (_editResultPid || document.getElementById('editProductId').value);
+    var cat = prefix === 'add'
+        ? _addFormCategory()
+        : ((document.getElementById('editCategory') || {}).value || 'tops');
+    if (!pid) return;
+    _startGenerateAll(prefix, pid, cat);
+}
+
+function _deleteResult(prefix, productId, targetCol) {
+    if (!confirm('Delete this generated video?')) return;
+    fetch('/api/product/' + productId + '/clear-video/', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+        body: JSON.stringify({target_col: targetCol})
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+        if (data.success) {
+            _renderResult(prefix + 'ResultContent', false, null, targetCol, productId, prefix, null);
+        }
+    });
+}
+
+function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ─── Mini Scanner (modal barcode fields) ──────────────────────────────────── */
+var miniScanStream  = null;
+var miniScanVideo   = null;
+var miniScanCanvas  = null;
+var miniScanCtx     = null;
+var miniScanTimer   = null;
+var miniTargetInput = null;
+
+function openMiniScan(inputId) {
+    miniTargetInput = inputId;
+    document.getElementById('miniScanOverlay').style.display = 'flex';
+    startMiniScanner();
+}
+
+function closeMiniScan() {
+    stopMiniScanner();
+    clearMiniScanMsg();
+    document.getElementById('miniScanOverlay').style.display = 'none';
+}
+
+// Wire up close events after DOM ready (avoids inline onclick issues)
+document.addEventListener('DOMContentLoaded', function() {
+    var overlay = document.getElementById('miniScanOverlay');
+    var box     = document.getElementById('miniScanBox');
+    var closeBtn= document.getElementById('miniScanCloseBtn');
+    if (closeBtn) closeBtn.addEventListener('click', function(e) { e.stopPropagation(); closeMiniScan(); });
+    if (overlay)  overlay.addEventListener('click', function(e) {
+        if (!box || !box.contains(e.target)) { e.stopPropagation(); closeMiniScan(); }
+    });
+});
+
+function showMiniScanMsg(msg, color) {
+    var el = document.getElementById('miniScanErr');
+    if (!el) return;
+    el.textContent   = msg;
+    el.style.color   = color || '#ff8a94';
+    el.style.display = 'block';
+}
+function clearMiniScanMsg() {
+    var el = document.getElementById('miniScanErr');
+    if (el) el.style.display = 'none';
+}
+
+function startMiniScanner() {
+    clearMiniScanMsg();
+    var vp  = document.getElementById('miniScanViewport');
+    var old = vp.querySelector('video');
+    if (old) old.remove();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showMiniScanMsg(getLang() === 'ar' ? '⚠️ الكاميرا غير مدعومة' : '⚠️ Camera not supported');
+        return;
+    }
+
+    showMiniScanMsg(getLang() === 'ar' ? '⏳ جاري فتح الكاميرا...' : '⏳ Opening camera...', '#C9A96E');
+
+    miniScanVideo = document.createElement('video');
+    miniScanVideo.setAttribute('playsinline', '');
+    miniScanVideo.muted = true;
+    miniScanVideo.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+    vp.appendChild(miniScanVideo);
+
+    miniScanCanvas = document.createElement('canvas');
+    miniScanCanvas.style.display = 'none';
+    document.body.appendChild(miniScanCanvas);
+    miniScanCtx = miniScanCanvas.getContext('2d');
+
+    navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    })
+    .then(function(stream) {
+        if (!miniScanVideo) { stream.getTracks().forEach(function(t){ t.stop(); }); return Promise.reject('cancelled'); }
+        miniScanStream = stream;
+        miniScanVideo.srcObject = stream;
+        return miniScanVideo.play();
+    })
+    .then(function() {
+        if (!miniScanVideo) return;
+        loadZXing(function() {
+            if (!miniScanVideo) return;
+            clearMiniScanMsg();
+            if (!_zxReader) _zxReader = new ZXing.MultiFormatReader();
+            miniScanTimer = setInterval(miniScanFrame, 350);
+        });
+    })
+    .catch(function(err) {
+        if (err === 'cancelled') return;
+        var lang   = getLang();
+        var denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+        showMiniScanMsg(lang === 'ar'
+            ? (denied ? '⚠️ يرجى السماح بالوصول للكاميرا' : '⚠️ تعذّر تشغيل الكاميرا')
+            : (denied ? '⚠️ Allow camera access first' : '⚠️ Camera unavailable'));
+        if (miniScanVideo)  { miniScanVideo.remove();  miniScanVideo  = null; }
+        if (miniScanCanvas) { miniScanCanvas.remove(); miniScanCanvas = null; }
+    });
+}
+
+function miniScanFrame() {
+    if (!miniScanVideo || !miniScanCanvas || !miniScanCtx || !_zxReader) return;
+    if (miniScanVideo.readyState < 2) return;
+    var w = miniScanVideo.videoWidth;
+    var h = miniScanVideo.videoHeight;
+    if (!w || !h) return;
+
+    if (miniScanCanvas.width  !== w) miniScanCanvas.width  = w;
+    if (miniScanCanvas.height !== h) miniScanCanvas.height = h;
+    miniScanCtx.drawImage(miniScanVideo, 0, 0, w, h);
+
+    try {
+        var lum    = new ZXing.HTMLCanvasElementLuminanceSource(miniScanCanvas);
+        var bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum));
+        var result = _zxReader.decode(bitmap);
+        var code   = result.getText();
+        if (!code) return;
+        stopMiniScanner();
+        document.getElementById('miniScanOverlay').style.display = 'none';
+        if (miniTargetInput) {
+            var inp = document.getElementById(miniTargetInput);
+            if (inp) { inp.value = code; inp.focus(); }
+        }
+    } catch(e) { }
+}
+
+function stopMiniScanner() {
+    if (miniScanTimer)  { clearInterval(miniScanTimer);  miniScanTimer  = null; }
+    if (miniScanStream) { miniScanStream.getTracks().forEach(function(t){ t.stop(); }); miniScanStream = null; }
+    if (miniScanVideo)  { miniScanVideo.remove();  miniScanVideo  = null; }
+    if (miniScanCanvas) { miniScanCanvas.remove(); miniScanCanvas = null; }
+    miniScanCtx = null;
+}
+
+window.addEventListener('pagehide', stopMiniScanner);
+
+/* ─── Onboarding Tour ─── */
+var _tourStep = 0;
+var _tourHL   = null;
+var _tourTip  = null;
+
+var TOUR_STEPS = [
+    {
+        elId: 'scanWrap',
+        titleAr: '📷 المسح بالكاميرا',
+        titleEn: '📷 Camera Scanner',
+        descAr:  'وجّه الكاميرا نحو الباركود وسيتعرف عليه تلقائياً — لا تحتاج للضغط على أي شيء.',
+        descEn:  'Point the camera at any barcode and it detects automatically — no button needed.',
+        before:  function() { setMode('scan'); }
+    },
+    {
+        elId: 'barcodeField',
+        titleAr: '⌨️ الإدخال اليدوي',
+        titleEn: '⌨️ Manual Input',
+        descAr:  'اكتب الرقم <strong>15</strong> في حقل البحث للتبديل للإدخال اليدوي، واكتبها مجدداً لتشغيل الكاميرا.',
+        descEn:  'Type <strong>15</strong> in the field to switch to manual mode, type it again to re-activate camera.',
+        before:  function() { setMode('manual'); }
+    },
+    {
+        elId: 'mgmtActions',
+        titleAr: '⚙️ وضع الإدارة',
+        titleEn: '⚙️ Management Mode',
+        descAr:  'ادخل كلمة المرور للوصول لإضافة وتعديل وحذف المنتجات ومسح الباركود من المودال.',
+        descEn:  'Enter the management password to add, edit, and delete products.',
+        before:  null
+    },
+    {
+        elId: null,
+        titleAr: '🎉 كل شي جاهز!',
+        titleEn: '🎉 You are all set!',
+        descAr:  'ابدأ الآن بمسح أي باركود. عند اكتمال توليد الفيديو ستصلك إشعار تلقائي.',
+        descEn:  'Start scanning any barcode. You will get a push notification when AI video generation completes.',
+        before:  null
+    }
+];
+
+function startTour() {
+    _tourStep = 0;
+    _createTourElements();
+    _showTourStep(0);
+}
+
+function closeTour() {
+    if (_tourHL)  { _tourHL.remove();  _tourHL  = null; }
+    if (_tourTip) { _tourTip.remove(); _tourTip = null; }
+    setMode('scan');
+    fetch('/api/tour/done/', {
+        method: 'POST',
+        headers: {'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||''},
+    }).catch(function(){});
+}
+
+function _createTourElements() {
+    if (!_tourHL) {
+        _tourHL = document.createElement('div');
+        _tourHL.className = 'tour-highlight';
+        document.body.appendChild(_tourHL);
+    }
+    if (!_tourTip) {
+        _tourTip = document.createElement('div');
+        _tourTip.className = 'tour-tooltip';
+        document.body.appendChild(_tourTip);
+    }
+}
+
+function _showTourStep(idx) {
+    var step = TOUR_STEPS[idx];
+    var lang = getLang();
+    if (step.before) step.before();
+
+    var el = step.elId ? document.getElementById(step.elId) : null;
+
+    if (el) {
+        var r = el.getBoundingClientRect();
+        var pad = 10;
+        _tourHL.style.cssText = [
+            'top:'    + (r.top  - pad) + 'px',
+            'left:'   + (r.left - pad) + 'px',
+            'width:'  + (r.width  + pad*2) + 'px',
+            'height:' + (r.height + pad*2) + 'px',
+            'display:block'
+        ].join(';');
+    } else {
+        _tourHL.style.display = 'none';
+    }
+
+    var dots = TOUR_STEPS.map(function(_, i) {
+        return '<div class="tour-dot' + (i === idx ? ' active' : '') + '"></div>';
+    }).join('');
+
+    var isLast = idx === TOUR_STEPS.length - 1;
+    _tourTip.innerHTML =
+        '<div class="tour-step-badge">' + (idx+1) + ' / ' + TOUR_STEPS.length + '</div>' +
+        '<div class="tour-title">' + (lang==='ar' ? step.titleAr : step.titleEn) + '</div>' +
+        '<div class="tour-desc">'  + (lang==='ar' ? step.descAr  : step.descEn)  + '</div>' +
+        '<div class="tour-actions">' +
+            '<div class="tour-dots">' + dots + '</div>' +
+            '<div style="display:flex;gap:8px;align-items:center">' +
+                '<button class="tour-btn-skip" onclick="closeTour()">' + (lang==='ar'?'تخطي':'Skip') + '</button>' +
+                '<button class="tour-btn-next" onclick="_tourNext()">' +
+                    (isLast ? (lang==='ar'?'ابدأ الآن 🚀':'Start Now 🚀') : (lang==='ar'?'التالي →':'Next →')) +
+                '</button>' +
+            '</div>' +
+        '</div>';
+
+    _tourTip.style.display = 'block';
+    setTimeout(function() {
+        if (!_tourTip) return;
+        var tw = _tourTip.offsetWidth;
+        var th = _tourTip.offsetHeight;
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var tx, ty;
+        if (!el) {
+            tx = (vw - tw) / 2;
+            ty = (vh - th) / 2;
+        } else {
+            var r = el.getBoundingClientRect();
+            tx = Math.min(Math.max(r.left, 10), vw - tw - 10);
+            ty = r.bottom + 18;
+            if (ty + th > vh - 20) ty = r.top - th - 18;
+        }
+        _tourTip.style.left = tx + 'px';
+        _tourTip.style.top  = ty + 'px';
+    }, 50);
+}
+
+function _tourNext() {
+    _tourStep++;
+    if (_tourStep >= TOUR_STEPS.length) {
+        closeTour();
+    } else {
+        _showTourStep(_tourStep);
+    }
+}
+
+{% if show_tour %}
+setTimeout(startTour, 1200);
+{% endif %}
+
+</script>
+{% endblock %}

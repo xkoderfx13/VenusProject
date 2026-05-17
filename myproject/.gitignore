@@ -1,0 +1,40 @@
+# Environment & secrets (.env.example IS committed — it's the production template)
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+*.egg-info/
+*.so
+*.pyc
+dist/
+static/img/PortableGit/
+build/
+pip-log.txt
+
+
+# Django
+staticfiles/
+db.sqlite3
+*.log
+
+# Media uploads (backed up via DO volume, not git)
+media/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache
+cache/

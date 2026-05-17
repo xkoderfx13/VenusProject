@@ -1,0 +1,26 @@
+[Unit]
+Description=Fashion App - Gunicorn WSGI Server
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+User=fashion
+Group=fashion
+WorkingDirectory=/var/www/fashion
+ExecStart=/var/www/fashion/venv/bin/gunicorn \
+    --config /var/www/fashion/gunicorn.conf.py \
+    myproject.wsgi:application
+Restart=always
+RestartSec=5
+
+# Creates /run/fashion/ automatically (owns the socket directory)
+RuntimeDirectory=fashion
+RuntimeDirectoryMode=0755
+
+# Log output to journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=fashion
+
+[Install]
+WantedBy=multi-user.target

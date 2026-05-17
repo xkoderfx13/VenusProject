@@ -1,0 +1,8 @@
+Django>=4.2,<5.0
+django-environ>=0.11
+whitenoise>=6.7
+PyMySQL>=1.1
+cryptography>=42.0
+requests>=2.32
+Pillow>=10.4
+gunicorn>=22.0

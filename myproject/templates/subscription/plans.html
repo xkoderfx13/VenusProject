@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var l=localStorage.getItem('xeus_lang')||localStorage.getItem('fashionai-lang')||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';})()</script>
+<title>XeusAI — اختر باقتك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Inter:wght@400;500;600&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;--ink:#0e0e0e;--muted:#6b6b6b;--line:#ececec;
+  --cta:#1a1a1a;--cta-hover:#000;
+  --serif:"Fraunces","Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,sans-serif;
+  --arabic:"Noto Kufi Arabic",system-ui,sans-serif;
+  --card-radius:32px;
+  --shadow-sm:0 8px 20px rgba(0,0,0,.02),0 2px 6px rgba(0,0,0,.03);
+  --shadow-md:0 18px 36px -14px rgba(0,0,0,.08),0 4px 12px -4px rgba(0,0,0,.02);
+  --shadow-hover:0 28px 48px -18px rgba(0,0,0,.12),0 8px 20px -8px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[lang="ar"] body{font-family:var(--arabic)}
+html[lang="en"] body{font-family:var(--sans)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+/* ── FIXED NAVBAR (مثبت دائمًا في المنتصف) ── */
+.nav{
+  position:fixed;
+  top:20px;
+  left:0;
+  right:0;
+  z-index:1000;
+  display:flex;
+  justify-content:center;
+  pointer-events:none; /* السماح بالمرور خلفه للنقر على المحتوى لكن القائمة نفسها قابلة للنقر */
+}
+.nav-inner{
+  pointer-events:auto;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-radius:100px;
+  box-shadow:0 4px 16px rgba(0,0,0,.02),0 0 0 1px rgba(0,0,0,.04);
+  padding:8px 20px;
+  display:flex;
+  align-items:center;
+  gap:28px;
+  max-width:fit-content;
+  margin:0 auto;
+  transition:all .25s ease;
+  border:1px solid rgba(0,0,0,.05);
+}
+.nav.scrolled .nav-inner{
+  background:rgba(255,255,255,.96);
+  box-shadow:0 8px 24px rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.08);
+}
+.logo{
+  font-weight:650;
+  font-size:18px;
+  letter-spacing:-.01em;
+  color:var(--ink);
+  white-space:nowrap;
+  background:linear-gradient(135deg,#1e1e2a,#2a2a35);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+}
+html[lang="ar"] .logo{letter-spacing:0;}
+.nav-links{
+  display:flex;
+  gap:26px;
+  list-style:none;
+  padding:0;
+  margin:0;
+  font-size:14px;
+  font-weight:500;
+  color:#2c2c2c;
+}
+.nav-links a{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+  transition:color .2s, opacity .2s;
+  opacity:.8;
+}
+.nav-links a:hover{opacity:1;color:#000;}
+.caret{width:9px;height:9px;opacity:.6;}
+.nav-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+.lang-toggle{
+  border:1px solid #e2e2e2;
+  border-radius:40px;
+  padding:6px 14px;
+  font-size:12.5px;
+  font-weight:500;
+  background:rgba(255,255,255,.6);
+  transition:all .2s;
+}
+.lang-toggle:hover{background:#fff;border-color:#bbb;}
+.pill-cta{
+  background:var(--cta);
+  color:#fff;
+  padding:7px 18px;
+  border-radius:40px;
+  font-size:13px;
+  font-weight:500;
+  transition:all .2s;
+  box-shadow:0 2px 4px rgba(0,0,0,.05);
+}
+.pill-cta:hover{background:var(--cta-hover);transform:translateY(-1px);}
+.pill-outline{
+  border:1px solid #ddd;
+  background:transparent;
+  padding:6px 17px;
+  border-radius:40px;
+  font-size:13px;
+  font-weight:500;
+  transition:.2s;
+}
+.pill-outline:hover{border-color:#aaa;background:#fafafa;}
+
+/* padding-top لتجنب تغطية المحتوى أسفل النافبار الثابت */
+body{
+  padding-top:80px;
+}
+@media(max-width:720px){
+  body{padding-top:70px;}
+  .nav-inner{gap:14px;padding:6px 14px;}
+  .nav-links{gap:14px;}
+  .nav-links li:nth-child(2),.nav-links li:nth-child(4){display:none;}
+  .pill-cta{padding:5px 12px;font-size:12px;}
+}
+
+/* Hero section */
+.hero-outer{padding:32px 32px 60px;overflow:hidden;}
+.hero-grid{
+  max-width:1280px;margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr minmax(340px,500px) 1fr;
+  gap:32px;align-items:center;
+}
+.hero-center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;}
+.hero-title{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(32px,4.2vw,54px);
+  line-height:1.08;letter-spacing:-.02em;
+  text-wrap:balance;max-width:14ch;
+}
+html[lang="ar"] .hero-title{
+  font-family:var(--arabic);font-weight:650;
+  letter-spacing:0;line-height:1.4;
+  font-size:clamp(28px,3.6vw,46px);
+}
+.hero-title em{font-style:italic;font-weight:320}
+.hero-sub{
+  color:var(--muted);font-size:15px;line-height:1.6;
+  max-width:44ch;
+}
+.cta-primary{
+  background:var(--cta);color:#fff;
+  padding:14px 28px;border-radius:999px;
+  font-size:15px;font-weight:500;
+  display:inline-flex;align-items:center;gap:10px;
+  transition:all .2s;
+  box-shadow:0 10px 20px -10px rgba(0,0,0,.25);
+}
+.cta-primary:hover{background:var(--cta-hover);transform:translateY(-2px);}
+.cta-note{font-size:12px;color:var(--muted);margin-top:6px;}
+
+/* decorative images */
+.img-col{display:flex;flex-direction:column;gap:20px;}
+.img-col.left{align-items:flex-end;padding-top:20px;}
+.img-col.right{align-items:flex-start;padding-top:50px;}
+.ph{
+  position:relative;border-radius:24px;overflow:hidden;
+  box-shadow:0 20px 32px -16px rgba(0,0,0,.12);
+  background:#f2f2f2;
+  transition:all .4s cubic-bezier(.2,.9,.4,1.1);
+}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;}
+.ph:hover{transform:translateY(-5px) scale(1.01);}
+.ph-1{width:210px;height:270px;transform:rotate(-2deg);}
+.ph-2{width:180px;height:180px;transform:rotate(3deg);margin-right:15px;}
+.ph-3{width:190px;height:210px;transform:rotate(-3deg);}
+.ph-4{width:200px;height:230px;transform:rotate(2.5deg);margin-left:25px;}
+.ph-5{width:220px;height:250px;transform:rotate(-1.5deg);}
+.ph-6{width:195px;height:210px;transform:rotate(2deg);margin-left:12px;}
+@media(max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:28px;}
+  .img-col{flex-direction:row;justify-content:center;flex-wrap:wrap;padding:0 !important;}
+  .img-col.left{order:2;}
+  .img-col.right{order:3;}
+  .hero-center{order:1;}
+  .ph{transform:rotate(0deg) !important;margin:0 !important;width:150px;height:170px;}
+  .ph-2,.ph-6{height:150px;}
+}
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);max-width:1280px;margin:12px auto;}
+
+/* PRICING HEAD */
+.pricing-head{text-align:center;padding:72px 32px 0;max-width:760px;margin:0 auto;}
+.pricing-eyebrow{
+  font-size:12px;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:18px;
+}
+.pricing-head h2{
+  font-family:var(--serif);font-weight:450;
+  font-size:clamp(34px,4.5vw,52px);
+  line-height:1.1;letter-spacing:-.02em;
+}
+html[lang="ar"] .pricing-head h2{font-family:var(--arabic);font-weight:650;}
+.pricing-head p{color:var(--muted);font-size:15px;max-width:56ch;margin:12px auto 0;}
+
+/* BILLING TOGGLE */
+.billing-wrap{display:flex;justify-content:center;margin:32px 0 56px;}
+.billing-toggle{
+  display:inline-flex;background:#f6f6f6;border-radius:60px;padding:5px;gap:6px;
+  border:1px solid #eee;
+}
+.bill-btn{
+  padding:9px 28px;border-radius:60px;font-size:13.5px;font-weight:550;
+  background:transparent;color:#5a5a5a;transition:.2s;
+}
+.bill-btn.active{
+  background:#fff;color:#000;box-shadow:0 2px 12px rgba(0,0,0,.06);
+  font-weight:600;
+}
+.save-chip{
+  background:#e6f4ea;color:#1e7b3c;font-size:10px;
+  padding:2px 8px;border-radius:40px;margin-inline-start:6px;
+}
+
+/* تحسين البطاقات بشكل كبير: حواف ناعمة، ظلال، تفاصيل */
+.pricing{padding:0 28px 100px;max-width:1280px;margin:0 auto;}
+.pricing-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:26px;
+  align-items:stretch;
+}
+.price-card{
+  background:#fff;
+  border-radius:var(--card-radius);
+  padding:34px 28px 36px;
+  display:flex;
+  flex-direction:column;
+  transition:all .35s cubic-bezier(0.2,0,0,1);
+  border:1px solid rgba(0,0,0,.04);
+  box-shadow:var(--shadow-sm);
+  position:relative;
+}
+.price-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(0,0,0,.08);
+  box-shadow:var(--shadow-hover);
+}
+.price-card.featured{
+  background:linear-gradient(145deg, #0c0c12, #12121a);
+  color:#fff;
+  border:1px solid #2c2c38;
+  box-shadow:0 28px 48px -20px rgba(0,0,0,.5);
+}
+.price-card.featured:hover{
+  transform:translateY(-8px);
+  box-shadow:0 38px 58px -24px rgba(0,0,0,.6);
+}
+.popular-tag{
+  display:inline-flex;align-items:center;padding:5px 14px;
+  border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase;margin-bottom:20px;width:fit-content;
+}
+.price-card:not(.featured) .popular-tag{
+  background:#f0f0f0;color:#1a1a1a;
+}
+.price-card.featured .popular-tag{
+  background:#fff;color:#0e0e0e;box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+.tier-name{
+  font-size:28px;font-weight:620;margin-bottom:22px;
+  letter-spacing:-.01em;
+}
+html[lang="ar"] .tier-name{font-weight:680;}
+.tier-price{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;}
+.tier-amount{
+  font-size:62px;font-weight:700;line-height:1;
+  font-family:var(--serif);letter-spacing:-.03em;
+}
+.price-card.featured .tier-amount{color:#fff;}
+.tier-currency{font-size:18px;font-weight:500;opacity:.75;}
+.tier-period{font-size:12.5px;opacity:.7;margin-bottom:6px;}
+.tier-yearly-note{font-size:11px;color:#10b981;margin-top:4px;font-weight:500;}
+.price-card.featured .tier-yearly-note{color:#9effcf;}
+.tier-summary{
+  font-size:13.5px;opacity:.75;margin-top:16px;
+  border-bottom:1px solid rgba(0,0,0,.06);padding-bottom:16px;
+}
+.price-card.featured .tier-summary{border-bottom-color:rgba(255,255,255,.1);}
+.tier-divider{height:1px;background:rgba(0,0,0,.06);margin:20px 0 20px;}
+.price-card.featured .tier-divider{background:rgba(255,255,255,.12);}
+.feature-list{
+  list-style:none;flex:1;display:flex;flex-direction:column;gap:14px;
+  margin-bottom:24px;
+}
+.feature-list li{
+  display:flex;align-items:center;gap:12px;
+  font-size:13.5px;font-weight:450;
+  color:#2c2c2e;
+}
+.price-card.featured .feature-list li{color:#e2e2e8;}
+.check-mark{
+  width:20px;height:20px;border-radius:30px;
+  background:#f4f4f6;border:1px solid #eaeef5;
+  display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.check-mark svg{width:11px;height:11px;stroke-width:2;}
+.price-card.featured .check-mark{
+  background:#2a2a36;border-color:#3e3e4c;color:#fff;
+}
+.subscribe-btn{
+  margin-top:12px;width:100%;padding:14px 10px;
+  border-radius:60px;font-size:14px;font-weight:650;
+  text-align:center;transition:all .2s;cursor:pointer;
+  display:block;background:#fff;color:var(--ink);
+  border:1px solid #dedede;
+}
+.price-card:not(.featured) .subscribe-btn:hover{
+  background:#fafafa;border-color:#b0b0b0;transform:translateY(-2px);
+}
+.price-card.featured .subscribe-btn{
+  background:#ffffff;color:#111;border:none;
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+.price-card.featured .subscribe-btn:hover{
+  background:#f2f2f5;transform:translateY(-2px);
+  box-shadow:0 12px 24px -8px rgba(0,0,0,.3);
+}
+@media(max-width:960px){
+  .pricing-grid{grid-template-columns:1fr;max-width:480px;margin:0 auto;gap:24px;}
+}
+/* renewal banner */
+.renewal-banner{max-width:1180px;margin:-28px auto 32px;padding:0 28px;}
+.renewal-inner{
+  background:#fef9e6;border-left:4px solid #f5a623;
+  border-radius:20px;padding:16px 24px;font-size:14px;
+  text-align:center;color:#7a5a2a;
+}
+/* modal */
+.lm-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);
+  z-index:2000;display:none;align-items:center;justify-content:center;
+}
+.lm-overlay.open{display:flex;}
+.lm-box{
+  background:#fff;border-radius:36px;padding:40px 36px;max-width:400px;width:90%;
+  box-shadow:0 40px 70px -20px rgba(0,0,0,.4);
+}
+.lm-close{
+  position:absolute;top:18px;font-size:28px;cursor:pointer;
+  color:#aaa;transition:.2s;line-height:1;
+}
+html[dir="ltr"] .lm-close{right:22px;}
+html[dir="rtl"] .lm-close{left:22px;}
+.lm-title{font-size:24px;font-weight:700;margin-bottom:8px;}
+.lm-field{
+  width:100%;padding:13px 18px;border:1.5px solid #eceef2;
+  border-radius:60px;font-size:14px;margin-bottom:14px;
+  font-family:inherit;transition:.2s;
+}
+.lm-field:focus{outline:none;border-color:#aaa;}
+.lm-btn{
+  width:100%;padding:14px;border-radius:60px;background:#000;
+  color:#fff;font-weight:600;margin-top:8px;
+}
+.lm-btn:hover{background:#2c2c2c;}
+.footer{
+  background:#f9f9fb;border-top:1px solid #eef0f5;
+  padding:40px 28px;text-align:center;font-size:13px;
+}
+/* lang picker */
+#lpm{
+  position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.82);
+  backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;
+}
+.lpb{
+  background:rgba(20,20,28,.96);border-radius:44px;padding:44px 36px;
+  max-width:380px;width:90%;text-align:center;border:1px solid rgba(255,255,255,.1);
+}
+.lpbs{display:flex;gap:14px;justify-content:center;margin-top:28px;}
+.lpbtn{
+  flex:1;padding:12px;border-radius:24px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.15);transition:.2s;
+}
+.lpbtn:hover{background:rgba(255,255,255,.15);transform:translateY(-2px);}
+</style>
+</head>
+<body>
+
+<!-- FIXED CENTERED NAVBAR -->
+<header class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="/" class="logo">XeusAI</a>
+    <ul class="nav-links">
+      <li><a href="#" data-en="Products" data-ar="المنتجات">المنتجات <svg class="caret" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+      <li><a href="#" data-en="Solutions" data-ar="الحلول">الحلول <svg class="caret" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+      <li><a href="#pricing" data-en="Pricing" data-ar="الأسعار">الأسعار</a></li>
+      <li><a href="#" data-en="Resources" data-ar="المصادر">المصادر <svg class="caret" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggleBtn">English</button>
+      {% if logged_in_user %}
+      <a href="/logout/" class="pill-outline" data-ar="تسجيل خروج" data-en="Logout">تسجيل خروج</a>
+      {% else %}
+      <button class="pill-outline" onclick="openLoginModal()" data-ar="تسجيل الدخول" data-en="Sign In">تسجيل الدخول</button>
+      {% endif %}
+      <a href="/search/" class="pill-cta" data-ar="افتح التطبيق" data-en="Go to app">افتح التطبيق</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero-outer">
+  <div class="hero-grid">
+    <div class="img-col left">
+      <div class="ph ph-1"><img src="https://fashn.ai/_next/image?url=%2Fproduct-blouse.webp&w=1920&q=75" alt="blouse" loading="lazy"></div>
+      <div class="ph ph-2"><img src="https://fashn.ai/_next/image?url=%2Fproduct-bag.webp&w=1920&q=75" alt="bag" loading="lazy"></div>
+      <div class="ph ph-3"><img src="https://fashn.ai/_next/image?url=%2Fproduct-skirt.webp&w=1920&q=75" alt="skirt" loading="lazy"></div>
+    </div>
+    <div class="hero-center">
+      <h1 class="hero-title" data-ar="اصنع صور واقعية لملابسك على أي شخص" data-en="Create realistic images of your clothes, worn by anyone">
+        اصنع صور واقعية لملابسك، <em>على أي شخص</em>
+      </h1>
+      <p class="hero-sub" data-ar="XeusAI يطوّر نماذج ذكاء اصطناعي متخصصة في الموضة تساعد العلامات التجارية على تصوير الملابس والإكسسوارات وتقديم تجربة قياس احترافية." data-en="XeusAI develops in-house AI models and fashion-focused products that help brands visualize apparel and accessories for premium imagery and try-on experiences.">
+        XeusAI يطوّر نماذج ذكاء اصطناعي متخصصة في الموضة تساعد العلامات التجارية على تصوير الملابس والإكسسوارات وتقديم تجربة قياس احترافية.
+      </p>
+      <div class="cta-row">
+        <a href="#pricing" class="cta-primary">
+          <span data-ar="اختر باقتك" data-en="Choose your plan">اختر باقتك</span>
+          <svg class="arrow" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="img-col right">
+      <div class="ph ph-4"><img src="https://fashn.ai/_next/image?url=%2Fresult-blouse.webp&w=1920&q=75" alt="result blouse" loading="lazy"></div>
+      <div class="ph ph-5"><img src="https://fashn.ai/_next/image?url=%2Fresult-bag.webp&w=1920&q=75" alt="result bag" loading="lazy"></div>
+      <div class="ph ph-6"><img src="https://fashn.ai/_next/image?url=%2Fresult-skirt.webp&w=1920&q=75" alt="result skirt" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- PRICING SECTION -->
+<div class="pricing-head" id="pricing">
+  <div class="pricing-eyebrow" data-ar="الأسعار" data-en="PRICING">الأسعار</div>
+  <h2 data-ar="اختر الباقة المناسبة لك" data-en="Choose the plan that fits you">اختر الباقة المناسبة لك</h2>
+  <p data-ar="اشتراكات مرنة للمصممين والعلامات التجارية — يمكنك الترقية أو الإلغاء في أي وقت." data-en="Flexible subscriptions for creators, brands and agencies — upgrade or cancel anytime.">اشتراكات مرنة للمصممين والعلامات التجارية — يمكنك الترقية أو الإلغاء في أي وقت.</p>
+  <div class="billing-wrap">
+    <div class="billing-toggle">
+      <button class="bill-btn active" id="btn-monthly" onclick="setBilling('monthly')" data-ar="شهري" data-en="Monthly">شهري</button>
+      <button class="bill-btn" id="btn-yearly" onclick="setBilling('yearly')"><span data-ar="سنوي" data-en="Yearly">سنوي</span><span class="save-chip" data-ar="وفّر 15%" data-en="Save 15%">وفّر 15%</span></button>
+    </div>
+  </div>
+</div>
+
+{% if logged_in_user %}
+<div class="renewal-banner">
+  <div class="renewal-inner">👋 <strong>{{ logged_in_user }}</strong> — <span data-ar="اشتراكك منتهٍ، اختر باقة أدناه لتجديده" data-en="Your subscription expired — choose a plan below to renew">اشتراكك منتهٍ، اختر باقة أدناه لتجديده</span></div>
+</div>
+{% endif %}
+
+<section class="pricing">
+  <div class="pricing-grid" id="pricingGrid">
+    {% for plan in plans %}
+    <article class="price-card {% if forloop.counter == 2 %}featured{% endif %}">
+      {% if forloop.counter == 2 %}
+      <div class="popular-tag" data-ar="الأكثر طلباً" data-en="POPULAR">الأكثر طلباً</div>
+      {% endif %}
+      <div class="tier-name" data-ar="{{ plan.name_ar }}" data-en="{{ plan.name_en|default:plan.name_ar }}">{{ plan.name_ar }}</div>
+      
+      <div id="pm-{{ plan.id }}">
+        <div class="tier-price"><span class="tier-currency" data-ar="ر.س" data-en="SAR">ر.س</span><span class="tier-amount">{{ plan.price_monthly|floatformat:0 }}</span></div>
+        <div class="tier-period" data-ar="شهرياً" data-en="Monthly">شهرياً</div>
+      </div>
+      <div id="py-{{ plan.id }}" style="display:none">
+        <div class="tier-price"><span class="tier-currency" data-ar="ر.س" data-en="SAR">ر.س</span><span class="tier-amount">{{ plan.price_yearly|floatformat:0 }}</span></div>
+        <div class="tier-period" data-ar="سنوياً" data-en="Yearly">سنوياً</div>
+        <div class="tier-yearly-note" data-ar="وفّر مقارنةً بالشهري ✨" data-en="Save vs monthly ✨">وفّر مقارنةً بالشهري ✨</div>
+      </div>
+      <div class="tier-summary" data-ar="حتى {{ plan.max_products }} منتج" data-en="Up to {{ plan.max_products }} products">حتى {{ plan.max_products }} منتج</div>
+      <div class="tier-divider"></div>
+      <ul class="feature-list">
+        {% for feat in plan.features %}
+        <li><span class="check-mark"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span>{{ feat }}</span></li>
+        {% endfor %}
+      </ul>
+      <a href="/register/?plan_id={{ plan.id }}&cycle=monthly" id="cta-{{ plan.id }}" class="subscribe-btn" data-ar="اشترك الآن" data-en="Subscribe Now">اشترك الآن</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- LOGIN MODAL -->
+<div class="lm-overlay" id="loginOverlay" onclick="overlayClose(event)">
+  <div class="lm-box" id="loginBox"><span class="lm-close" onclick="closeLoginModal()">×</span>
+    <div class="lm-title" data-ar="تسجيل الدخول" data-en="Sign In">تسجيل الدخول</div>
+    <div class="lm-sub" data-ar="سجّل دخولك لإدارة متجرك" data-en="Sign in to manage your store">سجّل دخولك لإدارة متجرك</div>
+    <div class="lm-spin" id="loginSpinner"></div><div class="lm-err" id="loginErr"></div>
+    <input class="lm-field" type="text" id="mIdentifier" autocomplete="username" placeholder="اسم المستخدم أو البريد">
+    <input class="lm-field" type="password" id="mPassword" autocomplete="current-password" placeholder="كلمة المرور">
+    <button class="lm-btn" onclick="submitModalLogin()" data-ar="دخول ←" data-en="Sign In →">دخول ←</button>
+    <div class="lm-forgot"><a href="/forgot-password/" data-ar="نسيت كلمة المرور؟" data-en="Forgot your password?">نسيت كلمة المرور؟</a></div>
+  </div>
+</div>
+<footer class="footer"><div><strong>XeusAI</strong></div><div>© 2026 XeusAI. <span data-ar="جميع الحقوق محفوظة." data-en="All rights reserved.">جميع الحقوق محفوظة.</span></div></footer>
+
+<div id="lpm"><div class="lpb"><div class="lp-logo">XeusAI</div><div class="lp-title">اختر لغتك المفضلة<br><span style="font-size:12px">Choose your preferred language</span></div><div class="lpbs"><button class="lpbtn" onclick="pickLP('ar')"><span class="lpbtn-flag">🇸🇦</span><span class="lpbtn-lbl">العربية</span><span class="lpbtn-sub">Arabic</span></button><button class="lpbtn" onclick="pickLP('en')"><span class="lpbtn-flag">EN</span><span class="lpbtn-lbl">English</span><span class="lpbtn-sub">الإنجليزية</span></button></div></div></div>
+
+<script>
+var billing = 'monthly';
+var currentLang = localStorage.getItem('xeus_lang') || localStorage.getItem('fashionai-lang') || 'ar';
+var PLANS = {{ plans|safe }};
+
+function applyLang(lang) {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-ar],[data-en]').forEach(el => {
+    let v = el.getAttribute('data-' + lang);
+    if(v !== null) el.innerHTML = v;
+  });
+  let idField = document.getElementById('mIdentifier');
+  let pwField = document.getElementById('mPassword');
+  if(idField) idField.placeholder = lang === 'ar' ? 'اسم المستخدم أو البريد' : 'Username or Email';
+  if(pwField) pwField.placeholder = lang === 'ar' ? 'كلمة المرور' : 'Password';
+  let toggleBtn = document.getElementById('langToggleBtn');
+  if(toggleBtn) toggleBtn.textContent = lang === 'ar' ? 'English' : 'العربية';
+}
+function switchLang() {
+  let next = currentLang === 'ar' ? 'en' : 'ar';
+  currentLang = next;
+  localStorage.setItem('xeus_lang', next);
+  localStorage.setItem('fashionai-lang', next);
+  applyLang(next);
+}
+function setBilling(type) {
+  billing = type;
+  document.getElementById('btn-monthly').classList.toggle('active', type === 'monthly');
+  document.getElementById('btn-yearly').classList.toggle('active', type === 'yearly');
+  PLANS.forEach(p => {
+    let pm = document.getElementById('pm-'+p.id);
+    let py = document.getElementById('py-'+p.id);
+    let cta = document.getElementById('cta-'+p.id);
+    if(pm) pm.style.display = type === 'monthly' ? '' : 'none';
+    if(py) py.style.display = type === 'monthly' ? 'none' : '';
+    if(cta) cta.href = '/register/?plan_id=' + p.id + '&cycle=' + type;
+  });
+}
+function openLoginModal() { document.getElementById('loginOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeLoginModal() { document.getElementById('loginOverlay').classList.remove('open'); document.body.style.overflow = ''; document.getElementById('loginErr').style.display = 'none'; }
+function overlayClose(e) { if(e.target === document.getElementById('loginOverlay')) closeLoginModal(); }
+async function submitModalLogin() {
+  let id = document.getElementById('mIdentifier').value.trim();
+  let pw = document.getElementById('mPassword').value;
+  let errDiv = document.getElementById('loginErr');
+  let spin = document.getElementById('loginSpinner');
+  if(!id || !pw) { errDiv.textContent = currentLang === 'ar' ? 'يرجى ملء جميع الحقول' : 'Please fill all fields'; errDiv.style.display = 'block'; return; }
+  errDiv.style.display = 'none'; spin.style.display = 'block';
+  let csrf = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+  let fd = new FormData();
+  fd.append('action','login'); fd.append('identifier',id); fd.append('password',pw); fd.append('csrfmiddlewaretoken',csrf);
+  try {
+    let res = await fetch('/', { method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, body:fd });
+    let data = await res.json();
+    spin.style.display = 'none';
+    if(!data.success) { errDiv.textContent = data.error || (currentLang === 'ar' ? 'بيانات غير صحيحة' : 'Invalid credentials'); errDiv.style.display = 'block'; return; }
+    window.location.href = data.status === 'active' ? '/search/' : window.location.href;
+    window.location.reload();
+  } catch(e) { spin.style.display = 'none'; errDiv.textContent = currentLang === 'ar' ? 'خطأ في الاتصال' : 'Connection error'; errDiv.style.display = 'block'; }
+}
+function pickLP(lang) {
+  let m = document.getElementById('lpm');
+  if(m) { m.style.opacity='0'; setTimeout(()=>{ m.style.display='none'; m.style.opacity=''; }, 250); }
+  localStorage.setItem('xeus_lang_chosen','1');
+  localStorage.setItem('xeus_lang',lang);
+  localStorage.setItem('fashionai-lang',lang);
+  currentLang = lang;
+  applyLang(lang);
+}
+document.addEventListener('scroll', ()=>{ document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 12); }, {passive:true});
+document.addEventListener('DOMContentLoaded', function() {
+  applyLang(currentLang);
+  if(!localStorage.getItem('xeus_lang_chosen')) setTimeout(()=>{ let m=document.getElementById('lpm'); if(m) m.style.display='flex'; }, 400);
+  {% if logged_in_user %} document.getElementById('pricing').scrollIntoView({ behavior:'smooth' }); {% endif %}
+});
+document.getElementById('langToggleBtn').addEventListener('click', switchLang);
+</script>
+</body>
+</html>

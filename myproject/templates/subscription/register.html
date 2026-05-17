@@ -1,0 +1,477 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+    var lang = localStorage.getItem('fashionai-lang') || 'en';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+})();
+</script>
+<title>XeusAI — Create Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { 
+    --gold:#C9A96E; 
+    --gold-light:#E8D5A3; 
+    --gold-dim:rgba(201,169,110,.25); 
+    --dark:#07070e;
+    --card-bg:rgba(12,12,22,.92);
+    --card-border:rgba(201,169,110,.18);
+    --card-border-glow:rgba(201,169,110,.35);
+    --glow-shadow:0 20px 38px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(201,169,110,.08);
+    --hover-glow:0 28px 48px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(201,169,110,.25);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;background:var(--dark);font-family:'Noto Kufi Arabic',sans-serif;color:#fff;overflow-x:hidden}
+html[lang="en"] body{font-family:'Inter',sans-serif}
+html[dir="rtl"] .container{direction:rtl}
+html[dir="ltr"] .container{direction:ltr}
+#amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(201,169,110,.12) 0%,transparent 70%);filter:blur(60px)}
+.orb-1{width:600px;height:600px;top:-150px;right:-80px;animation:orbA 38s ease-in-out infinite}
+.orb-2{width:400px;height:400px;bottom:-100px;left:-60px;animation:orbB 30s ease-in-out infinite;animation-delay:-12s}
+.orb-3{width:280px;height:280px;top:40%;left:20%;animation:orbC 45s ease-in-out infinite;opacity:.4}
+@keyframes orbA{0%,100%{transform:translate(0,0)}50%{transform:translate(35px,-50px)}}
+@keyframes orbB{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,35px)}}
+@keyframes orbC{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(25px,30px) scale(1.08)}66%{transform:translate(-20px,-15px) scale(.96)}}
+
+.page{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.container{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1000px;width:100%;align-items:center}
+
+/* Lang switcher */
+.lang-row{position:fixed;top:24px;z-index:60}
+html[dir="ltr"] .lang-row{right:28px}
+html[dir="rtl"] .lang-row{left:28px}
+.lang-btn{background:rgba(12,12,22,.7);backdrop-filter:blur(12px);border:1px solid var(--gold-dim);border-radius:60px;color:var(--gold);font-size:12px;font-weight:700;padding:8px 22px;cursor:pointer;transition:.25s;font-family:'Noto Kufi Arabic',sans-serif;letter-spacing:1px}
+.lang-btn:hover{background:rgba(201,169,110,.15);border-color:var(--gold);transform:translateY(-1px)}
+
+/* Card Plan Summary - محسّن */
+.plan-summary{
+    background:var(--card-bg);
+    backdrop-filter:blur(20px);
+    border:1px solid var(--card-border);
+    border-radius:38px;
+    padding:36px 32px;
+    transition:all .35s cubic-bezier(0.2,0,0,1);
+    box-shadow:var(--glow-shadow);
+    position:relative;
+    overflow:hidden;
+}
+.plan-summary::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),var(--gold-light),transparent);
+    opacity:.5;
+}
+.plan-summary:hover{
+    transform:translateY(-4px);
+    border-color:var(--card-border-glow);
+    box-shadow:var(--hover-glow);
+}
+.plan-tag{
+    display:inline-block;
+    background:linear-gradient(135deg,var(--gold),#b8943a);
+    color:#0a0a0a;
+    font-size:10px;
+    font-weight:800;
+    padding:5px 18px;
+    border-radius:60px;
+    letter-spacing:1.2px;
+    margin-bottom:24px;
+    text-transform:uppercase;
+}
+.plan-summary h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:34px;
+    font-weight:700;
+    margin-bottom:12px;
+    letter-spacing:-.01em;
+    background:linear-gradient(135deg,#fff 30%,#e0cfaa);
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+}
+.plan-price{
+    font-size:52px;
+    font-weight:800;
+    color:var(--gold);
+    margin:20px 0 4px;
+    font-family:'Cormorant Garamond',serif;
+}
+.plan-price span{font-size:18px;color:var(--gold-light);margin-inline-end:5px;font-weight:500}
+.plan-cycle{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:28px;border-bottom:1px dashed rgba(201,169,110,.2);padding-bottom:16px;display:inline-block}
+.plan-limit{
+    background:rgba(201,169,110,.06);
+    border:1px solid var(--gold-dim);
+    border-radius:20px;
+    padding:14px 18px;
+    font-size:13.5px;
+    color:rgba(255,255,255,.8);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    backdrop-filter:blur(4px);
+}
+.feature-grid{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+.feature-item{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#cdcddf;padding:4px 0}
+.feature-icon{width:22px;height:22px;background:rgba(201,169,110,.15);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--gold);font-size:12px}
+.change-link{margin-top:28px}
+.change-link a{color:var(--gold);font-size:13px;text-decoration:none;font-weight:500;transition:.2s;border-bottom:1px dotted var(--gold-dim);padding-bottom:2px}
+.change-link a:hover{border-bottom-color:var(--gold);color:var(--gold-light)}
+
+/* Registration Card - تصميم محسن */
+.reg-card{
+    background:var(--card-bg);
+    backdrop-filter:blur(20px);
+    border:1px solid var(--card-border);
+    border-radius:38px;
+    padding:44px 38px;
+    transition:all .35s cubic-bezier(0.2,0,0,1);
+    box-shadow:var(--glow-shadow);
+    position:relative;
+}
+.reg-card:hover{
+    transform:translateY(-3px);
+    border-color:var(--card-border-glow);
+    box-shadow:var(--hover-glow);
+}
+.reg-card h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:30px;
+    font-weight:700;
+    margin-bottom:8px;
+    letter-spacing:-.01em;
+}
+.reg-card .sub{
+    font-size:13px;
+    color:rgba(255,255,255,.55);
+    margin-bottom:32px;
+    border-bottom:1px solid rgba(201,169,110,.12);
+    padding-bottom:16px;
+}
+.errors{
+    background:rgba(255,68,85,.06);
+    border:1px solid rgba(255,68,85,.3);
+    border-radius:20px;
+    padding:14px 20px;
+    margin-bottom:24px;
+}
+.errors li{color:#ff8a94;font-size:12.5px;margin-bottom:6px}
+.errors li:last-child{margin-bottom:0}
+.fg{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.fg label{
+    font-size:10px;
+    font-weight:700;
+    color:rgba(255,255,255,.5);
+    letter-spacing:1.8px;
+    text-transform:uppercase;
+}
+.fi{
+    background:rgba(5,5,12,.7);
+    border:1.5px solid rgba(201,169,110,.2);
+    border-radius:18px;
+    padding:14px 18px;
+    color:#fff;
+    font-size:14px;
+    width:100%;
+    font-family:'Noto Kufi Arabic',sans-serif;
+    transition:all .2s;
+}
+.fi:focus{
+    outline:none;
+    border-color:var(--gold);
+    box-shadow:0 0 0 4px rgba(201,169,110,.12);
+    background:rgba(8,8,18,.9);
+}
+.fi::placeholder{color:rgba(255,255,255,.22);font-weight:400}
+.pw-wrap{position:relative}
+.pw-wrap .fi{padding-inline-end:48px}
+.pw-toggle{
+    position:absolute;
+    inset-inline-end:16px;
+    top:50%;
+    transform:translateY(-50%);
+    background:none;
+    border:none;
+    color:rgba(255,255,255,.5);
+    cursor:pointer;
+    font-size:17px;
+    padding:5px;
+    transition:.2s;
+}
+.pw-toggle:hover{color:var(--gold);transform:translateY(-50%) scale(1.05)}
+.hint{font-size:10px;color:rgba(255,255,255,.3);margin-top:6px}
+.billing-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:12px}
+.billing-row{display:flex;gap:14px;margin-bottom:28px}
+.bill-opt{
+    flex:1;
+    border:1.5px solid rgba(201,169,110,.2);
+    border-radius:22px;
+    padding:14px 10px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .2s;
+    background:rgba(0,0,0,.3);
+}
+.bill-opt:hover{border-color:var(--gold-dim);background:rgba(201,169,110,.06);transform:translateY(-1px)}
+.bill-opt.sel{
+    border-color:var(--gold);
+    background:linear-gradient(145deg,rgba(201,169,110,.12),rgba(201,169,110,.04));
+    box-shadow:0 4px 14px rgba(0,0,0,.2);
+}
+.bill-opt strong{display:block;font-size:16px;color:#fff;margin-bottom:4px;font-weight:700}
+.bill-opt small{font-size:11px;color:rgba(255,255,255,.55)}
+.bill-save{color:#64e88c;font-weight:700;background:rgba(100,232,140,.12);padding:2px 8px;border-radius:30px;margin-inline-end:4px}
+.submit-btn{
+    width:100%;
+    padding:16px;
+    border-radius:60px;
+    border:none;
+    cursor:pointer;
+    background:linear-gradient(105deg,var(--gold),#c6a455);
+    color:#0a0a0a;
+    font-size:15px;
+    font-weight:800;
+    font-family:'Noto Kufi Arabic',sans-serif;
+    transition:all .25s;
+    margin-top:8px;
+    letter-spacing:.3px;
+}
+.submit-btn:hover{
+    transform:scale(1.01);
+    box-shadow:0 12px 28px rgba(201,169,110,.4);
+    background:linear-gradient(105deg,#e0bd6e,var(--gold));
+}
+.submit-btn:disabled{opacity:.65;transform:none;cursor:not-allowed}
+.login-link{text-align:center;margin-top:22px;font-size:12.5px;color:rgba(255,255,255,.45)}
+.login-link a{color:var(--gold);text-decoration:none;font-weight:600;margin-inline-start:6px}
+.login-link a:hover{text-decoration:underline}
+@media(max-width:750px){
+    .container{grid-template-columns:1fr;gap:28px}
+    .plan-summary{order:-1}
+    .reg-card,.plan-summary{padding:28px 24px}
+    .lang-row{top:16px}
+    html[dir="ltr"] .lang-row{right:16px}
+    html[dir="rtl"] .lang-row{left:16px}
+}
+</style>
+</head>
+<body>
+<div id="amb">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<div class="lang-row">
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">AR</button>
+</div>
+
+<div class="page">
+<div class="container">
+
+    <!-- Plan Summary Card - الاسم يظهر حسب اللغة من قاعدة البيانات -->
+    <div class="plan-summary">
+        <div class="plan-tag" data-ar="باقتك المختارة" data-en="Your Selected Plan">Your Selected Plan</div>
+        
+        <!-- ✅ هنا التعديل: name_ar للعربية و name_en للإنجليزية -->
+        <h2 data-ar="{{ plan.name_ar }}" data-en="{{ plan.name_en }}">{{ plan.name_en }}</h2>
+        
+        <div class="plan-price">
+            <span id="disp-price">{% if billing_cycle == 'monthly' %}{{ plan.price_monthly|floatformat:0 }}{% else %}{{ plan.price_yearly|floatformat:0 }}{% endif %}</span>
+            <span data-ar="ريال" data-en="SAR" style="font-size:18px;color:var(--gold-light);margin-inline-start:6px;font-weight:500">SAR</span>
+        </div>
+        <div class="plan-cycle" id="plan-cycle-label"
+             data-ar-monthly="يُدفع شهرياً" data-en-monthly="Billed monthly"
+             data-ar-yearly="يُدفع سنوياً"  data-en-yearly="Billed yearly">
+            {% if billing_cycle == 'monthly' %}Billed monthly{% else %}Billed yearly{% endif %}
+        </div>
+        <div class="plan-limit">
+            <span style="font-size:24px">📦</span>
+            <span data-ar="حتى <strong>{{ plan.max_products }}</strong> منتج في متجرك"
+                  data-en="Up to <strong>{{ plan.max_products }}</strong> products in your store">Up to <strong>{{ plan.max_products }}</strong> products in your store</span>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="feature-item"><span class="feature-icon">✨</span><span data-ar="تجربة ملابس بالذكاء الاصطناعي" data-en="AI-powered virtual try-on">AI-powered virtual try-on</span></div>
+            <div class="feature-item"><span class="feature-icon">🎬</span><span data-ar="توليد فيديو تلقائي للمنتجات" data-en="Automatic product video generation">Automatic product video generation</span></div>
+            <div class="feature-item"><span class="feature-icon">⚡</span><span data-ar="دعم فني متخصص" data-en="Dedicated technical support">Dedicated technical support</span></div>
+            <div class="feature-item"><span class="feature-icon">🔍</span><span data-ar="واجهة بحث للعملاء" data-en="Customer search interface">Customer search interface</span></div>
+            <div class="feature-item"><span class="feature-icon">📊</span><span data-ar="تحليلات ولوحة تحكم" data-en="Analytics dashboard">Analytics dashboard</span></div>
+        </div>
+        
+        <div class="change-link">
+            <a href="/?plan_id={{ plan.id }}" data-ar="← تغيير الباقة" data-en="← Change plan">← Change plan</a>
+        </div>
+    </div>
+
+    <!-- Registration Card -->
+    <div class="reg-card">
+        <h1 data-ar="إنشاء حساب" data-en="Create Account">Create Account</h1>
+        <div class="sub" data-ar="أنشئ حسابك ثم انتقل لإتمام الدفع" data-en="Create your account then proceed to payment">Create your account then proceed to payment</div>
+
+        {% if errors %}
+        <ul class="errors">
+            {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        <form method="POST" id="regForm" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="plan_id" value="{{ plan.id }}">
+            <input type="hidden" name="billing_cycle" id="billing_cycle_input" value="{{ billing_cycle }}">
+
+            <div class="fg">
+                <label data-ar="اسم المستخدم" data-en="Username">Username</label>
+                <input class="fi" type="text" name="username"
+                       placeholder="e.g. store_name"
+                       data-ar-ph="مثال: store_name" data-en-ph="e.g. store_name"
+                       value="{{ form.username|default:'' }}" required autocomplete="username">
+                <span class="hint" data-ar="يُستخدم لتسجيل الدخول — أحرف وأرقام فقط" data-en="Used for login — letters and numbers only">Used for login — letters and numbers only</span>
+            </div>
+
+            <div class="fg">
+                <label data-ar="البريد الإلكتروني" data-en="Email">Email</label>
+                <input class="fi" type="email" name="email" placeholder="your@email.com"
+                       value="{{ form.email|default:'' }}" required autocomplete="email">
+            </div>
+
+            <div class="fg">
+                <label data-ar="كلمة المرور" data-en="Password">Password</label>
+                <div class="pw-wrap">
+                    <input class="fi" type="password" name="password" id="pw1"
+                           placeholder="At least 8 characters"
+                           data-ar-ph="8 أحرف على الأقل" data-en-ph="At least 8 characters"
+                           required autocomplete="new-password">
+                    <button type="button" class="pw-toggle" onclick="togglePw('pw1',this)">👁</button>
+                </div>
+            </div>
+
+            <div class="fg">
+                <label data-ar="تأكيد كلمة المرور" data-en="Confirm Password">Confirm Password</label>
+                <div class="pw-wrap">
+                    <input class="fi" type="password" name="confirm_password" id="pw2"
+                           placeholder="Re-enter password"
+                           data-ar-ph="أعد كتابة كلمة المرور" data-en-ph="Re-enter password"
+                           required autocomplete="new-password">
+                    <button type="button" class="pw-toggle" onclick="togglePw('pw2',this)">👁</button>
+                </div>
+            </div>
+
+            <div class="billing-label" data-ar="دورة الفوترة" data-en="Billing Cycle">Billing Cycle</div>
+            <div class="billing-row">
+                <div class="bill-opt {% if billing_cycle == 'monthly' %}sel{% endif %}" onclick="selectCycle('monthly',this)">
+                    <strong data-ar="{{ plan.price_monthly|floatformat:0 }} ريال" data-en="{{ plan.price_monthly|floatformat:0 }} SAR">{{ plan.price_monthly|floatformat:0 }} SAR</strong>
+                    <small data-ar="شهرياً" data-en="Monthly">Monthly</small>
+                </div>
+                <div class="bill-opt {% if billing_cycle == 'yearly' %}sel{% endif %}" onclick="selectCycle('yearly',this)">
+                    <strong data-ar="{{ plan.price_yearly|floatformat:0 }} ريال" data-en="{{ plan.price_yearly|floatformat:0 }} SAR">{{ plan.price_yearly|floatformat:0 }} SAR</strong>
+                    <small><span class="bill-save" data-ar="وفّر 15%" data-en="Save 15%">Save 15%</span> <span data-ar="سنوياً" data-en="Yearly">Yearly</span></small>
+                </div>
+            </div>
+
+            <button class="submit-btn" type="submit" id="submitBtn"
+                    data-ar="إنشاء الحساب والمتابعة →" data-en="Create Account & Continue →">Create Account & Continue →</button>
+        </form>
+
+        <div class="login-link">
+            <span data-ar="لديك حساب؟" data-en="Already have an account?">Already have an account?</span>
+            <a href="{{ app_url|default:'#' }}/login/" data-ar="سجّل دخولك" data-en="Sign in">Sign in</a>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<script>
+var _lang = localStorage.getItem('fashionai-lang') || 'en';
+var _cycle = '{{ billing_cycle }}';
+
+function _applyLang(lang) {
+    // تغيير لغة واتجاه الصفحة
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    
+    // تحديث كل العناصر التي تحوي data-ar و data-en
+    document.querySelectorAll('[data-ar][data-en]').forEach(function(el) {
+        if(el.getAttribute('data-ar') !== null && el.getAttribute('data-en') !== null) {
+            el.innerHTML = lang === 'ar' ? el.dataset.ar : el.dataset.en;
+        }
+    });
+    
+    // تحديث الـ placeholders
+    document.querySelectorAll('[data-ar-ph]').forEach(function(el) {
+        el.placeholder = lang === 'ar' ? el.dataset.arPh : el.dataset.enPh;
+    });
+    
+    // تحديث نص دورة الفوترة
+    var cyc = document.getElementById('plan-cycle-label');
+    if (cyc) {
+        var key = lang + '-' + _cycle;
+        var val = cyc.getAttribute('data-' + key);
+        if (val) cyc.textContent = val;
+    }
+    
+    // تحديث نص زر اللغة
+    var btn = document.getElementById('langBtn');
+    if (btn) btn.textContent = lang === 'ar' ? 'EN' : 'AR';
+    
+    // حفظ اللغة في localStorage
+    localStorage.setItem('fashionai-lang', lang);
+    _lang = lang;
+}
+
+function toggleLang() { 
+    _applyLang(_lang === 'ar' ? 'en' : 'ar'); 
+}
+
+document.addEventListener('DOMContentLoaded', function() { 
+    _applyLang(_lang); 
+});
+
+function togglePw(id, btn) {
+    var el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+    btn.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+
+function selectCycle(val, el) {
+    document.querySelectorAll('.bill-opt').forEach(function(b){b.classList.remove('sel')});
+    el.classList.add('sel');
+    document.getElementById('billing_cycle_input').value = val;
+    _cycle = val;
+    
+    // تحديث السعر المعروض ديناميكياً
+    var monthlyPrice = {{ plan.price_monthly|floatformat:0 }};
+    var yearlyPrice = {{ plan.price_yearly|floatformat:0 }};
+    var priceSpan = document.getElementById('disp-price');
+    if (priceSpan) {
+        priceSpan.textContent = val === 'monthly' ? monthlyPrice : yearlyPrice;
+    }
+    
+    // تحديث نص دورة الفوترة حسب اللغة الحالية
+    var cycLabel = document.getElementById('plan-cycle-label');
+    if (cycLabel) {
+        var keyLang = _lang + '-' + val;
+        var newText = cycLabel.getAttribute('data-' + keyLang);
+        if (newText) cycLabel.textContent = newText;
+    }
+}
+
+document.getElementById('regForm').addEventListener('submit', function() {
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = _lang === 'ar' ? 'جاري إنشاء الحساب...' : 'Creating account...';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[phases.setup]
+nixPkgs = ["python312"]
+
+[phases.install]
+cmds = [
+    "python3 -m venv /app/venv",
+    "/app/venv/bin/pip install -r myproject/requirements.txt"
+]
+
+[phases.build]
+cmds = []
+
+[start]
+cmd = "cd myproject && bash deployment/entrypoint.sh"

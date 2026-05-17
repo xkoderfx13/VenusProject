@@ -1,0 +1,43 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){document.documentElement.lang=localStorage.getItem('fashionai-lang')||'en';})()</script>
+<title>XeusAI — Subscription Expired</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --gold:#C9A96E; --dark:#07070e; }
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:var(--dark);font-family:'Noto Kufi Arabic',sans-serif;color:#fff;display:flex;align-items:center;justify-content:center}
+html[lang="en"] body{font-family:'Inter',sans-serif}
+.card{background:rgba(10,10,20,.95);border:1px solid rgba(201,169,110,.2);border-radius:32px;padding:52px 44px;max-width:480px;width:90%;text-align:center;animation:fadeIn .6s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.icon{font-size:64px;margin-bottom:24px}
+h1{font-family:'Cormorant Garamond',serif;font-size:30px;margin-bottom:12px}
+p{font-size:15px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:28px}
+.btn{display:inline-block;padding:14px 36px;background:linear-gradient(135deg,var(--gold),#b8943a);color:#0a0a0a;border-radius:14px;font-weight:700;font-size:15px;text-decoration:none;transition:.2s}
+.btn:hover{transform:scale(1.03);box-shadow:0 6px 20px rgba(201,169,110,.4)}
+.logout-link{display:block;margin-top:16px;font-size:13px;color:rgba(255,255,255,.35);text-decoration:none}
+.logout-link:hover{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">⏰</div>
+  <h1>انتهت صلاحية اشتراكك</h1>
+  <p>
+    {% if status == 'expired' %}
+    انتهت مدة اشتراكك. جدّد اشتراكك للاستمرار في استخدام Venus وتجربة الذكاء الاصطناعي.
+    {% elif status == 'cancelled' %}
+    تم إلغاء اشتراكك. يمكنك الاشتراك مجدداً في أي وقت.
+    {% else %}
+    اشتراكك غير فعال حالياً. يرجى إتمام عملية الدفع.
+    {% endif %}
+  </p>
+  <a href="/" class="btn">🔄 تجديد الاشتراك</a>
+  <a href="/logout/" class="logout-link">تسجيل الخروج</a>
+</div>
+</body>
+</html>

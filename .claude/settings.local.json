@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:docs.fashn.ai)",
+      "WebFetch(domain:fashn.ai)",
+      "WebSearch",
+      "Bash(python -m py_compile myapp/views.py)",
+      "Bash(python manage.py check)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)"
+    ]
+  }
+}

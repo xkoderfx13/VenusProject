@@ -1,0 +1,430 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% block title %}XeusAI — Try-On{% endblock %}
+{% block extra_css %}
+<style>
+    @keyframes fadeIn  { from{opacity:0;transform:scale(.97)} to{opacity:1;transform:scale(1)} }
+    @keyframes spinAnim { to{transform:rotate(360deg)} }
+
+    .result-wrapper {
+        position: fixed; inset: 0; z-index: 150;
+        overflow-y: auto; overflow-x: hidden;
+        display: flex; flex-direction: column; align-items: center;
+        justify-content: flex-start;
+        padding: 70px 16px 40px;
+        pointer-events: none;
+        scroll-behavior: smooth;
+    }
+    .result-wrapper::-webkit-scrollbar { width: 4px; }
+    .result-wrapper::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+    /* ── Top bar ── */
+    .result-topbar {
+        pointer-events: auto;
+        display: flex; align-items: center; justify-content: flex-end;
+        width: 100%; max-width: 1000px;
+        margin-bottom: 16px; padding: 0 4px;
+        flex-shrink: 0;
+    }
+
+    /* ── Telescope search button ── */
+    .search-btn {
+        position: relative;
+        width: 50px; height: 50px;
+        background: rgba(201,169,110,.15); border: 1.5px solid rgba(201,169,110,.4);
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        cursor: pointer; text-decoration: none; font-size: 22px;
+        transition: .3s cubic-bezier(.68,-.55,.265,1.55); backdrop-filter: blur(8px);
+        flex-shrink: 0;
+    }
+    .search-btn:hover {
+        background: linear-gradient(135deg,var(--gold),#b8943a);
+        border-color: var(--gold); transform: scale(1.12);
+        box-shadow: 0 6px 22px rgba(201,169,110,.45);
+    }
+    .search-btn:hover .search-tooltip { opacity:1; transform:translateX(-50%) translateY(0); pointer-events:none; }
+    .search-tooltip {
+        position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px);
+        background: rgba(9,9,18,.96); border: 1px solid rgba(201,169,110,.35);
+        border-radius: 10px; padding: 7px 14px;
+        font-size: 12px; color: var(--gold); white-space: nowrap;
+        opacity: 0; transition: .2s; font-family: 'Noto Kufi Arabic', sans-serif;
+        backdrop-filter: blur(8px); font-weight: 600; letter-spacing: .5px;
+        box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    }
+
+    /* ── Video area ── */
+    .video-area {
+        pointer-events: auto;
+        width: 100%; max-width: 1000px;
+        animation: fadeIn .6s ease-out;
+        flex-shrink: 0;
+    }
+    .dual-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .single-wrap { max-width: 480px; margin: 0 auto; }
+
+    .video-panel {
+        position: relative; border-radius: 32px; overflow: hidden;
+        background: linear-gradient(135deg,#181824,#0a0a0a); aspect-ratio: 3/4;
+        box-shadow: 0 20px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(201,169,110,.12) inset;
+    }
+    .video-panel video, .video-panel img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .loading-overlay {
+        position: absolute; inset: 0;
+        background: linear-gradient(135deg,#0f0f18,#1a1a2e);
+        display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 14px; z-index: 10; transition: opacity .4s;
+    }
+    .loading-spinner {
+        width: 44px; height: 44px;
+        border: 3px solid rgba(201,169,110,.3); border-top-color: var(--gold);
+        border-radius: 50%; animation: spinAnim .9s linear infinite;
+    }
+    .loading-text { color: rgba(255,255,255,.7); font-size: 13px; letter-spacing: 1px; }
+
+    .no-video-placeholder {
+        aspect-ratio: 3/4;
+        background: linear-gradient(135deg,#181824,#0a0a0a); border-radius: 32px;
+        display: flex; align-items: center; justify-content: center;
+        flex-direction: column; gap: 16px; color: rgba(255,255,255,.4);
+        text-align: center; padding: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.7);
+    }
+
+    /* ── Gender toggle for multi ── */
+    .gender-buttons {
+        pointer-events: auto;
+        display: flex; justify-content: center; gap: 16px;
+        margin-top: 22px; flex-shrink: 0;
+    }
+    .gender-btn {
+        background: rgba(201,169,110,.1); border: 1.5px solid rgba(201,169,110,.4);
+        border-radius: 50px; padding: 11px 30px;
+        font-size: 16px; font-weight: 600; color: var(--gold);
+        cursor: pointer; transition: all .25s ease;
+        backdrop-filter: blur(8px); font-family: 'Noto Kufi Arabic', sans-serif;
+        letter-spacing: .5px;
+    }
+    .gender-btn:hover, .gender-btn.active {
+        background: linear-gradient(135deg, var(--gold), #b8943a);
+        color: #0a0a0a; border-color: transparent;
+        box-shadow: 0 6px 18px rgba(201,169,110,.35);
+        transform: scale(1.04);
+    }
+
+    /* ── Barcode stamp ── */
+    .barcode-stamp {
+        position: fixed; bottom: 20px; right: 20px; z-index: 200;
+        pointer-events: auto;
+        background: rgba(0,0,0,.75); backdrop-filter: blur(12px);
+        border-radius: 16px; padding: 8px 14px;
+        display: flex; flex-direction: column; align-items: center; gap: 6px;
+        border: 1px solid rgba(201,169,110,.4);
+        font-family: monospace; font-size: 12px; color: var(--gold); letter-spacing: 1px;
+    }
+    .barcode-stamp img { width: 100px; height: auto; display: block; }
+    .barcode-stamp span { font-size: 11px; background: rgba(0,0,0,.5); padding: 2px 8px; border-radius: 20px; }
+
+    /* ── Not found ── */
+    .notfound-card {
+        pointer-events: auto;
+        background: rgba(7,7,7,.88); backdrop-filter: blur(20px);
+        border-radius: 40px; border: 1px solid rgba(201,169,110,.2);
+        padding: 60px 40px; text-align: center; animation: fadeIn .6s ease-out;
+        max-width: 440px; width: 100%; margin-top: 60px;
+    }
+    .notfound-card h2 {
+        font-size: 28px; font-weight: 500;
+        font-family: 'Cormorant Garamond', serif; margin-bottom: 10px;
+    }
+    .notfound-search-btn {
+        display: inline-flex; align-items: center; gap: 9px;
+        background: rgba(201,169,110,.12); border: 1px solid rgba(201,169,110,.3);
+        border-radius: 50px; padding: 12px 26px; color: var(--gold);
+        text-decoration: none; font-size: 14px; font-weight: 600;
+        transition: .25s; backdrop-filter: blur(6px);
+    }
+    .notfound-search-btn:hover { background: rgba(201,169,110,.22); transform: translateY(-2px); }
+
+    @media (max-width: 680px) {
+        .result-wrapper  { padding: 60px 10px 30px; }
+        .dual-grid       { grid-template-columns: 1fr; gap: 14px; }
+        .single-wrap     { max-width: 100%; }
+        .gender-btn      { padding: 9px 22px; font-size: 15px; }
+        .barcode-stamp   { bottom: 12px; right: 12px; padding: 6px 10px; }
+        .barcode-stamp img { width: 70px; }
+        .video-area      { max-width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="result-wrapper">
+
+    {% if not found %}
+    <!-- ── Not Found ── -->
+    <div class="notfound-card">
+        <div style="font-size:56px;margin-bottom:20px">🔍</div>
+        <h2 data-ar="القطعة غير موجودة" data-en="Item Not Found">Item Not Found</h2>
+        <p style="color:rgba(255,255,255,.55);margin-bottom:22px"
+           data-ar="لم يُعثر على منتج بهذا الباركود"
+           data-en="No product found with this barcode">No product found with this barcode</p>
+        <a href="/search/" class="notfound-search-btn">
+            🔭 <span data-ar="بحث عن منتج آخر" data-en="Search Another">Search Another</span>
+        </a>
+    </div>
+
+    {% else %}
+    <!-- ── Top bar: telescope button (right) ── -->
+    <div class="result-topbar">
+        <a href="/search/" class="search-btn" title="">
+            🔭
+            <span class="search-tooltip"
+                  data-ar="بحث عن منتج آخر"
+                  data-en="Search Another Product">Search Another Product</span>
+        </a>
+    </div>
+
+    <!-- ── Video area ── -->
+    <div class="video-area">
+
+        {% if product.gender_type == 'multi' and product.video_male and product.video_female %}
+        <!-- ── MULTI: Both side by side ── -->
+        <div class="dual-grid" id="viewBoth">
+            <div class="video-panel">
+                <div class="loading-overlay" id="load-male-b">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text" data-ar="جاري التحميل..." data-en="Loading...">Loading...</div>
+                </div>
+                {% with vid=product.video_male %}
+                {% if ".mp4" in vid or ".webm" in vid or ".mov" in vid %}
+                <video autoplay muted loop playsinline preload="auto"
+                       style="opacity:0;transition:opacity .5s"
+                       oncanplay="revealMedia(this,'load-male-b')">
+                    <source src="{{ vid }}" type="video/mp4">
+                </video>
+                {% else %}
+                <img src="{{ vid }}" alt="Try-on"
+                     style="opacity:0;transition:opacity .5s"
+                     onload="revealMedia(this,'load-male-b')">
+                {% endif %}
+                {% endwith %}
+            </div>
+            <div class="video-panel">
+                <div class="loading-overlay" id="load-female-b">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text" data-ar="جاري التحميل..." data-en="Loading...">Loading...</div>
+                </div>
+                {% with vid=product.video_female %}
+                {% if ".mp4" in vid or ".webm" in vid or ".mov" in vid %}
+                <video autoplay muted loop playsinline preload="auto"
+                       style="opacity:0;transition:opacity .5s"
+                       oncanplay="revealMedia(this,'load-female-b')">
+                    <source src="{{ vid }}" type="video/mp4">
+                </video>
+                {% else %}
+                <img src="{{ vid }}" alt="Try-on"
+                     style="opacity:0;transition:opacity .5s"
+                     onload="revealMedia(this,'load-female-b')">
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        {% elif product.gender_type == 'male' and product.video_male %}
+        <!-- ── MALE only ── -->
+        <div class="single-wrap">
+            <div class="video-panel">
+                <div class="loading-overlay" id="load-single">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text" data-ar="جاري التحميل..." data-en="Loading...">Loading...</div>
+                </div>
+                {% with vid=product.video_male %}
+                {% if ".mp4" in vid or ".webm" in vid or ".mov" in vid %}
+                <video autoplay muted loop playsinline preload="auto"
+                       style="opacity:0;transition:opacity .5s"
+                       oncanplay="revealMedia(this,'load-single')">
+                    <source src="{{ vid }}" type="video/mp4">
+                </video>
+                {% else %}
+                <img src="{{ vid }}" alt="Try-on"
+                     style="opacity:0;transition:opacity .5s"
+                     onload="revealMedia(this,'load-single')">
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        {% elif product.gender_type == 'female' and product.video_female %}
+        <!-- ── FEMALE only ── -->
+        <div class="single-wrap">
+            <div class="video-panel">
+                <div class="loading-overlay" id="load-single">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text" data-ar="جاري التحميل..." data-en="Loading...">Loading...</div>
+                </div>
+                {% with vid=product.video_female %}
+                {% if ".mp4" in vid or ".webm" in vid or ".mov" in vid %}
+                <video autoplay muted loop playsinline preload="auto"
+                       style="opacity:0;transition:opacity .5s"
+                       oncanplay="revealMedia(this,'load-single')">
+                    <source src="{{ vid }}" type="video/mp4">
+                </video>
+                {% else %}
+                <img src="{{ vid }}" alt="Try-on"
+                     style="opacity:0;transition:opacity .5s"
+                     onload="revealMedia(this,'load-single')">
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        {% elif product.gender_type == 'multi' and product.video_male %}
+        <!-- ── MULTI but only male ready ── -->
+        <div class="single-wrap">
+            <div class="video-panel">
+                <div class="loading-overlay" id="load-single">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text" data-ar="جاري التحميل..." data-en="Loading...">Loading...</div>
+                </div>
+                {% with vid=product.video_male %}
+                {% if ".mp4" in vid or ".webm" in vid or ".mov" in vid %}
+                <video autoplay muted loop playsinline preload="auto"
+                       style="opacity:0;transition:opacity .5s"
+                       oncanplay="revealMedia(this,'load-single')">
+                    <source src="{{ vid }}" type="video/mp4">
+                </video>
+                {% else %}
+                <img src="{{ vid }}" alt="Try-on"
+                     style="opacity:0;transition:opacity .5s"
+                     onload="revealMedia(this,'load-single')">
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        {% elif product.gender_type == 'multi' and product.video_female %}
+        <!-- ── MULTI but only female ready ── -->
+        <div class="single-wrap">
+            <div class="video-panel">
+                <div class="loading-overlay" id="load-single">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text" data-ar="جاري التحميل..." data-en="Loading...">Loading...</div>
+                </div>
+                {% with vid=product.video_female %}
+                {% if ".mp4" in vid or ".webm" in vid or ".mov" in vid %}
+                <video autoplay muted loop playsinline preload="auto"
+                       style="opacity:0;transition:opacity .5s"
+                       oncanplay="revealMedia(this,'load-single')">
+                    <source src="{{ vid }}" type="video/mp4">
+                </video>
+                {% else %}
+                <img src="{{ vid }}" alt="Try-on"
+                     style="opacity:0;transition:opacity .5s"
+                     onload="revealMedia(this,'load-single')">
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        {% else %}
+        <!-- ── No video yet ── -->
+        <div class="single-wrap">
+            <div class="no-video-placeholder">
+                <span style="font-size:52px">⏳</span>
+                <span data-ar="جاري تجهيز المعاينة بالذكاء الاصطناعي..."
+                      data-en="Preparing AI preview...">Preparing AI preview...</span>
+                <span style="font-size:12px;opacity:.6"
+                      data-ar="قد يستغرق بضع دقائق"
+                      data-en="This may take a few minutes">This may take a few minutes</span>
+            </div>
+        </div>
+        {% endif %}
+
+    </div><!-- /video-area -->
+
+    <!-- ── Gender toggle for MULTI only ── -->
+    {% if product.gender_type == 'multi' and product.video_male and product.video_female %}
+    <div class="gender-buttons">
+        <button class="gender-btn" id="switchMaleBtn"
+                data-ar="👨 ذكر" data-en="👨 Male">👨 Male</button>
+        <button class="gender-btn" id="switchFemaleBtn"
+                data-ar="👩 أنثى" data-en="👩 Female">👩 Female</button>
+    </div>
+    {% endif %}
+
+    <!-- ── Barcode Stamp ── -->
+    <div class="barcode-stamp">
+        {% if product.barcode_image %}
+        <img src="{{ product.barcode_image }}" alt="barcode">
+        {% endif %}
+        <span>{{ product.barcode }}</span>
+    </div>
+
+    {% endif %}
+
+</div><!-- /result-wrapper -->
+
+<script>
+function revealMedia(el, loadId) {
+    el.style.opacity = '1';
+    var ov = document.getElementById(loadId);
+    if (ov) { ov.style.opacity = '0'; setTimeout(function(){ ov.style.display = 'none'; }, 400); }
+    if (el.tagName === 'VIDEO') el.play().catch(function(){});
+}
+
+/* ── i18n: apply tooltip text ── */
+(function() {
+    var lang = window._lang || localStorage.getItem('fashionai-lang') || 'en';
+    var tip = document.querySelector('.search-tooltip');
+    if (tip) {
+        var txt = tip.getAttribute('data-' + lang) || tip.getAttribute('data-en');
+        if (txt) tip.textContent = txt;
+    }
+    var btns = document.querySelectorAll('[data-ar][data-en]');
+    btns.forEach(function(el) {
+        if (el.classList.contains('search-tooltip')) return; // already handled
+        var txt = el.getAttribute('data-' + lang);
+        if (txt && !el.children.length) el.textContent = txt;
+    });
+})();
+
+{% if product.gender_type == 'multi' and product.video_male and product.video_female %}
+var viewBoth        = document.getElementById('viewBoth');
+var switchMaleBtn   = document.getElementById('switchMaleBtn');
+var switchFemaleBtn = document.getElementById('switchFemaleBtn');
+var panels = viewBoth ? viewBoth.querySelectorAll('.video-panel') : [];
+var malePanel   = panels[0] || null;
+var femalePanel = panels[1] || null;
+
+function setView(mode) {
+    if (!viewBoth || !malePanel || !femalePanel) return;
+    if (mode === 'male') {
+        femalePanel.style.display = 'none';
+        malePanel.style.display   = 'block';
+        viewBoth.style.gridTemplateColumns = '1fr';
+        switchMaleBtn.classList.add('active');
+        switchFemaleBtn.classList.remove('active');
+    } else if (mode === 'female') {
+        malePanel.style.display   = 'none';
+        femalePanel.style.display = 'block';
+        viewBoth.style.gridTemplateColumns = '1fr';
+        switchFemaleBtn.classList.add('active');
+        switchMaleBtn.classList.remove('active');
+    } else {
+        malePanel.style.display   = 'block';
+        femalePanel.style.display = 'block';
+        viewBoth.style.gridTemplateColumns = '1fr 1fr';
+        switchMaleBtn.classList.remove('active');
+        switchFemaleBtn.classList.remove('active');
+    }
+}
+
+if (switchMaleBtn)   switchMaleBtn.addEventListener('click',   function(){ setView('male'); });
+if (switchFemaleBtn) switchFemaleBtn.addEventListener('click', function(){ setView('female'); });
+setView('both');
+{% endif %}
+</script>
+{% endblock %}
