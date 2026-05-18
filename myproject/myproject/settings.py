@@ -108,6 +108,7 @@ FEMALE_MODEL_IMAGES = [m for m in [
     env('FEMALE_MODEL_2_URL',     default='https://www.image2url.com/r2/default/images/1778890982040-93975d23-4388-4251-a9ab-8a88da6fea5e.jpg'),
     env('FEMALE_MODEL_3_URL',     default='https://www.image2url.com/r2/default/images/1778890381540-b43ae974-603e-4a26-b0a8-502309e633a3.jpeg'),
     env('FEMALE_MODEL_4_URL',     default='https://www.image2url.com/r2/default/images/1778891121893-01415cb2-b9e1-403e-9725-c1a4fefb39de.jpg'),
+    env('FEMALE_MODEL_5_URL',     default='https://www.image2url.com/r2/default/images/1779065504575-fa324b70-736d-4d54-9371-22b4eab655e4.jpg'),
 ] if m]
 
 MOYASAR_SECRET_KEY      = env('MOYASAR_SECRET_KEY', default='')

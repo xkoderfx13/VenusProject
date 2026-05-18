@@ -15,50 +15,42 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root { 
-    --gold:#C9A96E; 
-    --gold-light:#E8D5A3; 
-    --gold-dim:rgba(201,169,110,.25); 
-    --dark:#07070e;
-    --card-bg:rgba(12,12,22,.92);
-    --card-border:rgba(201,169,110,.18);
-    --card-border-glow:rgba(201,169,110,.35);
-    --glow-shadow:0 20px 38px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(201,169,110,.08);
-    --hover-glow:0 28px 48px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(201,169,110,.25);
+:root {
+    --gold:#C9A96E;
+    --gold-dark:#b8943a;
+    --gold-dim:rgba(201,169,110,.25);
+    --card-bg:#ffffff;
+    --card-border:rgba(0,0,0,.08);
+    --card-border-glow:rgba(0,0,0,.16);
+    --ink:#0e0e0e;
+    --muted:#6b6b6b;
+    --shadow-md:0 12px 32px rgba(0,0,0,.07),0 4px 10px rgba(0,0,0,.04);
+    --shadow-hover:0 20px 44px rgba(0,0,0,.1),0 6px 16px rgba(0,0,0,.06);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;min-height:100%;background:var(--dark);font-family:'Noto Kufi Arabic',sans-serif;color:#fff;overflow-x:hidden}
+html,body{width:100%;min-height:100%;background:#f8f8fc;font-family:'Noto Kufi Arabic',sans-serif;color:var(--ink);overflow-x:hidden}
 html[lang="en"] body{font-family:'Inter',sans-serif}
 html[dir="rtl"] .container{direction:rtl}
 html[dir="ltr"] .container{direction:ltr}
-#amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.orb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(201,169,110,.12) 0%,transparent 70%);filter:blur(60px)}
-.orb-1{width:600px;height:600px;top:-150px;right:-80px;animation:orbA 38s ease-in-out infinite}
-.orb-2{width:400px;height:400px;bottom:-100px;left:-60px;animation:orbB 30s ease-in-out infinite;animation-delay:-12s}
-.orb-3{width:280px;height:280px;top:40%;left:20%;animation:orbC 45s ease-in-out infinite;opacity:.4}
-@keyframes orbA{0%,100%{transform:translate(0,0)}50%{transform:translate(35px,-50px)}}
-@keyframes orbB{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,35px)}}
-@keyframes orbC{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(25px,30px) scale(1.08)}66%{transform:translate(-20px,-15px) scale(.96)}}
 
-.page{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
 .container{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1000px;width:100%;align-items:center}
 
 /* Lang switcher */
 .lang-row{position:fixed;top:24px;z-index:60}
 html[dir="ltr"] .lang-row{right:28px}
 html[dir="rtl"] .lang-row{left:28px}
-.lang-btn{background:rgba(12,12,22,.7);backdrop-filter:blur(12px);border:1px solid var(--gold-dim);border-radius:60px;color:var(--gold);font-size:12px;font-weight:700;padding:8px 22px;cursor:pointer;transition:.25s;font-family:'Noto Kufi Arabic',sans-serif;letter-spacing:1px}
-.lang-btn:hover{background:rgba(201,169,110,.15);border-color:var(--gold);transform:translateY(-1px)}
+.lang-btn{background:#fff;border:1px solid #e0e0e0;border-radius:60px;color:#0e0e0e;font-size:12px;font-weight:700;padding:8px 22px;cursor:pointer;transition:.25s;font-family:'Noto Kufi Arabic',sans-serif;letter-spacing:1px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.lang-btn:hover{background:#f5f5f5;border-color:#bbb;transform:translateY(-1px)}
 
-/* Card Plan Summary - محسّن */
+/* Card Plan Summary */
 .plan-summary{
     background:var(--card-bg);
-    backdrop-filter:blur(20px);
     border:1px solid var(--card-border);
     border-radius:38px;
     padding:36px 32px;
     transition:all .35s cubic-bezier(0.2,0,0,1);
-    box-shadow:var(--glow-shadow);
+    box-shadow:var(--shadow-md);
     position:relative;
     overflow:hidden;
 }
@@ -75,12 +67,12 @@ html[dir="rtl"] .lang-row{left:28px}
 .plan-summary:hover{
     transform:translateY(-4px);
     border-color:var(--card-border-glow);
-    box-shadow:var(--hover-glow);
+    box-shadow:var(--shadow-hover);
 }
 .plan-tag{
     display:inline-block;
-    background:linear-gradient(135deg,var(--gold),#b8943a);
-    color:#0a0a0a;
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    color:#fff;
     font-size:10px;
     font-weight:800;
     padding:5px 18px;
@@ -95,10 +87,7 @@ html[dir="rtl"] .lang-row{left:28px}
     font-weight:700;
     margin-bottom:12px;
     letter-spacing:-.01em;
-    background:linear-gradient(135deg,#fff 30%,#e0cfaa);
-    background-clip:text;
-    -webkit-background-clip:text;
-    color:transparent;
+    color:var(--ink);
 }
 .plan-price{
     font-size:52px;
@@ -107,42 +96,40 @@ html[dir="rtl"] .lang-row{left:28px}
     margin:20px 0 4px;
     font-family:'Cormorant Garamond',serif;
 }
-.plan-price span{font-size:18px;color:var(--gold-light);margin-inline-end:5px;font-weight:500}
-.plan-cycle{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:28px;border-bottom:1px dashed rgba(201,169,110,.2);padding-bottom:16px;display:inline-block}
+.plan-price span{font-size:18px;color:var(--gold-dark);margin-inline-end:5px;font-weight:500}
+.plan-cycle{font-size:13px;color:var(--muted);margin-bottom:28px;border-bottom:1px dashed rgba(0,0,0,.12);padding-bottom:16px;display:inline-block}
 .plan-limit{
-    background:rgba(201,169,110,.06);
-    border:1px solid var(--gold-dim);
+    background:#fdf9f0;
+    border:1px solid rgba(201,169,110,.2);
     border-radius:20px;
     padding:14px 18px;
     font-size:13.5px;
-    color:rgba(255,255,255,.8);
+    color:#3a3a3a;
     display:flex;
     align-items:center;
     gap:12px;
-    backdrop-filter:blur(4px);
 }
 .feature-grid{display:flex;flex-direction:column;gap:12px;margin-top:24px}
-.feature-item{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#cdcddf;padding:4px 0}
+.feature-item{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#4a4a5a;padding:4px 0}
 .feature-icon{width:22px;height:22px;background:rgba(201,169,110,.15);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--gold);font-size:12px}
 .change-link{margin-top:28px}
 .change-link a{color:var(--gold);font-size:13px;text-decoration:none;font-weight:500;transition:.2s;border-bottom:1px dotted var(--gold-dim);padding-bottom:2px}
-.change-link a:hover{border-bottom-color:var(--gold);color:var(--gold-light)}
+.change-link a:hover{color:var(--gold-dark)}
 
-/* Registration Card - تصميم محسن */
+/* Registration Card */
 .reg-card{
     background:var(--card-bg);
-    backdrop-filter:blur(20px);
     border:1px solid var(--card-border);
     border-radius:38px;
     padding:44px 38px;
     transition:all .35s cubic-bezier(0.2,0,0,1);
-    box-shadow:var(--glow-shadow);
+    box-shadow:var(--shadow-md);
     position:relative;
 }
 .reg-card:hover{
     transform:translateY(-3px);
     border-color:var(--card-border-glow);
-    box-shadow:var(--hover-glow);
+    box-shadow:var(--shadow-hover);
 }
 .reg-card h1{
     font-family:'Cormorant Garamond',serif;
@@ -153,34 +140,34 @@ html[dir="rtl"] .lang-row{left:28px}
 }
 .reg-card .sub{
     font-size:13px;
-    color:rgba(255,255,255,.55);
+    color:var(--muted);
     margin-bottom:32px;
-    border-bottom:1px solid rgba(201,169,110,.12);
+    border-bottom:1px solid rgba(0,0,0,.08);
     padding-bottom:16px;
 }
 .errors{
-    background:rgba(255,68,85,.06);
-    border:1px solid rgba(255,68,85,.3);
+    background:#fff5f5;
+    border:1px solid rgba(220,53,69,.2);
     border-radius:20px;
     padding:14px 20px;
     margin-bottom:24px;
 }
-.errors li{color:#ff8a94;font-size:12.5px;margin-bottom:6px}
+.errors li{color:#dc3545;font-size:12.5px;margin-bottom:6px}
 .errors li:last-child{margin-bottom:0}
 .fg{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
 .fg label{
     font-size:10px;
     font-weight:700;
-    color:rgba(255,255,255,.5);
+    color:rgba(0,0,0,.45);
     letter-spacing:1.8px;
     text-transform:uppercase;
 }
 .fi{
-    background:rgba(5,5,12,.7);
-    border:1.5px solid rgba(201,169,110,.2);
+    background:#fff;
+    border:1.5px solid #e0e0e0;
     border-radius:18px;
     padding:14px 18px;
-    color:#fff;
+    color:var(--ink);
     font-size:14px;
     width:100%;
     font-family:'Noto Kufi Arabic',sans-serif;
@@ -189,10 +176,10 @@ html[dir="rtl"] .lang-row{left:28px}
 .fi:focus{
     outline:none;
     border-color:var(--gold);
-    box-shadow:0 0 0 4px rgba(201,169,110,.12);
-    background:rgba(8,8,18,.9);
+    box-shadow:0 0 0 4px rgba(201,169,110,.1);
+    background:#fff;
 }
-.fi::placeholder{color:rgba(255,255,255,.22);font-weight:400}
+.fi::placeholder{color:rgba(0,0,0,.3);font-weight:400}
 .pw-wrap{position:relative}
 .pw-wrap .fi{padding-inline-end:48px}
 .pw-toggle{
@@ -202,43 +189,43 @@ html[dir="rtl"] .lang-row{left:28px}
     transform:translateY(-50%);
     background:none;
     border:none;
-    color:rgba(255,255,255,.5);
+    color:rgba(0,0,0,.35);
     cursor:pointer;
     font-size:17px;
     padding:5px;
     transition:.2s;
 }
 .pw-toggle:hover{color:var(--gold);transform:translateY(-50%) scale(1.05)}
-.hint{font-size:10px;color:rgba(255,255,255,.3);margin-top:6px}
-.billing-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:12px}
+.hint{font-size:10px;color:rgba(0,0,0,.35);margin-top:6px}
+.billing-label{font-size:10px;font-weight:700;color:rgba(0,0,0,.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:12px}
 .billing-row{display:flex;gap:14px;margin-bottom:28px}
 .bill-opt{
     flex:1;
-    border:1.5px solid rgba(201,169,110,.2);
+    border:1.5px solid #e0e0e0;
     border-radius:22px;
     padding:14px 10px;
     text-align:center;
     cursor:pointer;
     transition:all .2s;
-    background:rgba(0,0,0,.3);
+    background:#fff;
 }
-.bill-opt:hover{border-color:var(--gold-dim);background:rgba(201,169,110,.06);transform:translateY(-1px)}
+.bill-opt:hover{border-color:#ccc;background:#fafafa;transform:translateY(-1px)}
 .bill-opt.sel{
     border-color:var(--gold);
-    background:linear-gradient(145deg,rgba(201,169,110,.12),rgba(201,169,110,.04));
-    box-shadow:0 4px 14px rgba(0,0,0,.2);
+    background:linear-gradient(145deg,rgba(201,169,110,.1),rgba(201,169,110,.03));
+    box-shadow:0 4px 14px rgba(201,169,110,.15);
 }
-.bill-opt strong{display:block;font-size:16px;color:#fff;margin-bottom:4px;font-weight:700}
-.bill-opt small{font-size:11px;color:rgba(255,255,255,.55)}
-.bill-save{color:#64e88c;font-weight:700;background:rgba(100,232,140,.12);padding:2px 8px;border-radius:30px;margin-inline-end:4px}
+.bill-opt strong{display:block;font-size:16px;color:var(--ink);margin-bottom:4px;font-weight:700}
+.bill-opt small{font-size:11px;color:var(--muted)}
+.bill-save{color:#1e7b3c;font-weight:700;background:rgba(30,123,60,.1);padding:2px 8px;border-radius:30px;margin-inline-end:4px}
 .submit-btn{
     width:100%;
     padding:16px;
     border-radius:60px;
     border:none;
     cursor:pointer;
-    background:linear-gradient(105deg,var(--gold),#c6a455);
-    color:#0a0a0a;
+    background:linear-gradient(105deg,var(--gold),var(--gold-dark));
+    color:#fff;
     font-size:15px;
     font-weight:800;
     font-family:'Noto Kufi Arabic',sans-serif;
@@ -252,7 +239,7 @@ html[dir="rtl"] .lang-row{left:28px}
     background:linear-gradient(105deg,#e0bd6e,var(--gold));
 }
 .submit-btn:disabled{opacity:.65;transform:none;cursor:not-allowed}
-.login-link{text-align:center;margin-top:22px;font-size:12.5px;color:rgba(255,255,255,.45)}
+.login-link{text-align:center;margin-top:22px;font-size:12.5px;color:var(--muted)}
 .login-link a{color:var(--gold);text-decoration:none;font-weight:600;margin-inline-start:6px}
 .login-link a:hover{text-decoration:underline}
 @media(max-width:750px){
@@ -266,12 +253,6 @@ html[dir="rtl"] .lang-row{left:28px}
 </style>
 </head>
 <body>
-<div id="amb">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-</div>
-
 <div class="lang-row">
     <button class="lang-btn" id="langBtn" onclick="toggleLang()">AR</button>
 </div>
